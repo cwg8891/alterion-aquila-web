@@ -1,4 +1,4 @@
-/* Andromeda product page animation, andromeda-v1. Built by review/andromeda/staging/build.py */
+/* Andromeda product page animation, andromeda-v2. Built by review/andromeda/staging/build.py */
 window.SHOTS = window.SHOTS || {};
 /* Shared engine for the /goswipe camera round (2026-12-03), from review/andromeda/anim/andromeda-hero-d.js.
    Every design is only a camera path: window.SHOTS[id] = function (t, S) -> {pos, tgt, roll, f, far, up?}.
@@ -640,7 +640,7 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
       el.appendChild(A.cv); A.ctx = A.cv.getContext('2d'); resize(); addEventListener('resize', function () { resize(); if (A.freeze != null) draw(); });
       if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { A.visible = es[0].isIntersecting; }).observe(el);
       try { if (document.fonts && document.fonts.load) document.fonts.load("500 10px 'IBM Plex Mono'"); } catch (e) {}
-      var q = new URLSearchParams(location.search); A.v1 = q.get('v1') || 'a1-7'; A.v2 = q.get('b2') || 'evalloop'; A.v3 = q.get('b3') || 'estate';   // final picks: Replay ledger, The loop literally (02 + 03)
+      var q = new URLSearchParams(location.search); A.v1 = q.get('v1') || 'a1-7'; A.v2 = q.get('b2') || 'path-a'; A.v3 = q.get('b3') || 'spiral-a';   // (2026-12-07, user) Better outcomes = route map; Always improving = rising helix (designs in review/andromeda/options-r2/)   // final picks: Replay ledger, The loop literally (02 + 03)
       if (q.get('abeat')) {                                                              // test: run straight to a beat and freeze
         var bb = +q.get('abeat'), at = +(q.get('at') || 6); for (var i = 1; i <= bb; i++) { this.setBeat(i, true); var n = (i < bb ? 2.5 : at) * 60; for (var f = 0; f < n; f++) step(1 / 60); }
         A.freeze = 1; draw();
@@ -653,6 +653,10 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
       if (n === 1 && A.al.v1 < 0.05) A.t1 = 0;                                            // replay ledger starts fresh unless it is still on screen                                          // the win + zoom only plays when arriving from 01
       if (n === 1 && A.beat === 0) { A.cam.x = CAM[1].x; A.cam.y = CAM[1].y; A.cam.f = CAM[1].f; }
       A.prev = A.beat; A.beat = n; A.tb = 0;
+    },
+    snap: function () {                                                                    // mobile: jump straight to the current beat, no crossfade from the last one
+      var b = A.beat, c = CAM[b] || CAM[1]; A.cam.x = c.x; A.cam.y = c.y; A.cam.f = c.f; A.chk = -1; A.tb = 0; if (b === 1) A.t1 = 0;
+      A.al = { a: b === 1 ? 1 : 0, win: b === 1 ? 1 : 0, b: b === 2 ? 1 : 0, c: b === 3 ? 1 : 0, all: b > 0 ? 1 : 0, v1: b === 1 ? 1 : 0 };
     },
     state: A
   };
@@ -718,27 +722,27 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
     d: { sig: K.OR, pass: '#8E8B86', passWin: '#8E8B86', passA: 0.35, fail: K.OR, failFill: 1, empty: '#232120', cur: K.OR, curLab: K.OR, feed: K.OR, name: '#6E6B66', nameWin: K.OR, pct: '#8E8B86', pctWin: K.OR, rowWin: 0 } };
   var LSK = (function () { try { var v = new URLSearchParams(location.search).get('ls'); return LS[v] ? v : 'e'; } catch (e) { return 'e'; } })();   // default e: user's pick (C, green)
   /* head-to-head (2026-12-04, user): the conversations the baseline wins; the candidate wins every other one (34 of 48) */
-  var BWIN = {}; [2, 5, 9, 12, 16, 19, 23, 27, 30, 34, 38, 41, 44, 47].forEach(function (i) { BWIN[i] = 1; });
+  var BWIN = {}; [2, 5, 9, 12, 16, 19, 22].forEach(function (i) { BWIN[i] = 1; });
+  var LW = (function () { try { return new URLSearchParams(location.search).get('lw') || 'a'; } catch (e) { return 'a'; } })(), LWG = LW === 'a' || LW === 'c' || LW === 'd';   // (2026-12-07) winner corner: user picked A (green agent, no ring, check clear of it); ?lw=cur|b|c|d for the others
   ALT_V1['a1-7'] = function (ctx, tb, al) {
     var C = LS[LSK], F = frame(), X = F.X, Y = F.Y, u = F.u, c = cyc(tb, al), p = c.p, g = c.g, fs = F.fs();
-    var cols = 24, cx0 = X(4), cw = 2.45 * u, gap = 0.25 * u, rowsY = [Y(52), Y(72)], ch = 3.0 * u, sweep = K.cl((p - 1.4) / 4.6), done = sweep * cols;
+    var cols = 24, cx0 = X(4), cw = 2.45 * u, gap = 0.25 * u, rowsY = [Y(54), Y(70)], ch = 3.4 * u, sweep = K.cl((p - 1.4) / 4.6), done = sweep * cols;
     // live traffic panel feeding the cursor
-    var gT = g * K.eoc(p / 0.6), tx = X(4), ty = Y(5), tw = 52 * u, th = 28 * u, hb = K.panel(ctx, tx, ty, tw, th, gT, 'LIVE TRAFFIC');
-    K.rows(ctx, K.STREAM, tx, ty + hb + 2, tw, th - hb - 4, Math.max(10, 3.4 * u), K.A.t * 1.6, gT, fs * 0.95);
+    var gT = g * K.eoc(p / 0.6), tx = X(4), ty = Y(5), tw = 52 * u, th = 28 * u;   // (2026-12-07, user) the LIVE TRAFFIC box is removed
     var curX = cx0 + Math.min(cols - 0.001, done) * (cw + gap) + cw / 2, gC = g * K.eoc((p - 0.9) / 0.5) * (1 - K.eio((p - 6.0) / 0.4));
-    var feed = [[tx + tw * 0.5, ty + th], [tx + tw * 0.5, Y(40)], [curX, Y(40)], [curX, rowsY[1] + ch * 2 + 1.5 * u]];
-    K.track(ctx, feed.slice(0, 2), K.eoc((p - 0.6) / 0.6), g * 0.9 * (1 - K.eio((p - 6.0) / 0.4))); line(ctx, [feed[1], feed[2]], C.feed, gC * 0.85, 1.4);
-    line(ctx, [[curX, Y(40)], [curX, rowsY[1] + ch * 2 + 1.5 * u]], C.cur, gC * 0.9, 1.4);
-    if (p > 1.2 && p < 6) K.signal(ctx, feed.slice(0, 3), p, g, 0.9, 0, C.sig);
-    var convN = 412 + Math.floor(done * 2) * 7;
+    var feed = [[tx + tw * 0.5, ty + th], [tx + tw * 0.5, Y(40)], [curX, Y(40)], [curX, rowsY[1] + ch + 1.5 * u]];
+    /* the feed from the traffic box went with it */
+    line(ctx, [[curX, Y(40)], [curX, rowsY[1] + ch + 1.5 * u]], C.cur, gC * 0.9, 1.4);
+    
+    var convN = 412 + Math.floor(done) * 7;
     K.label(ctx, 'REPLAY · CONV ' + ('0000' + convN).slice(-4), curX + (curX > X(60) ? -1.2 * u : 1.2 * u), Y(43.5), C.curLab, gC, fs * 0.92, curX > X(60) ? 'right' : 'left');
-    // two ledger rows (2 lines of 24 cells each)
+    // (2026-12-07, user) one row per agent: column i is one conversation, baseline box over candidate box
     var names = ['BASELINE v14', 'CANDIDATE v15'], fails = [FAILB, FAILC], win = K.eio((p - 6.3) / 0.5);
     for (var rI = 0; rI < 2; rI++) {
       var y0 = rowsY[rI], ga = g * K.eoc((p - 1.0 - rI * 0.15) / 0.5), lost = rI === 0 ? win : 0, passN = 0, seen = 0;
       K.label(ctx, names[rI], cx0, y0 - 2.6 * u, rI === 1 && win > 0.5 ? C.nameWin : C.name, ga * (1 - 0.4 * lost), fs, 'left');
-      for (var col = 0; col < cols; col++) for (var ln = 0; ln < 2; ln++) {
-        var i = col * 2 + ln, x = cx0 + col * (cw + gap), y = y0 + ln * (ch + gap), on = col < Math.floor(done) || (col === Math.floor(done) && done - col > ln * 0.5);
+      for (var col = 0; col < cols; col++) {
+        var i = col, x = cx0 + col * (cw + gap), y = y0, on = col < done;
         if (!on) { ctx.globalAlpha = ga * 0.6; ctx.strokeStyle = C.empty; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, cw - 1, ch - 1); ctx.globalAlpha = 1; continue; }
         seen++; var f = C.green ? (rI === 0 ? !BWIN[i] : !!BWIN[i]) : fails[rI][i]; if (!f) passN++;   // green style: head-to-head, each conversation won by exactly one version
         if (f && !C.failFill) { ctx.globalAlpha = ga * 0.95 * (1 - 0.45 * lost); ctx.strokeStyle = C.fail; ctx.lineWidth = 1.2; ctx.strokeRect(x + 0.6, y + 0.6, cw - 1.2, ch - 1.2); ctx.globalAlpha = 1; }
@@ -746,19 +750,30 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
         if (!f && C.rowWin && rI === 1 && win > 0) rect(ctx, x, y, cw, ch, C.passWin, ga * win * 0.85);
       }
       // tally + agent at the row's end
-      var ax = X(91), ay = y0 + ch, rr = 5.4 * u, pct = seen ? 100 * passN / seen : 0;
+      var ax = X(91), ay = y0 + ch * 0.5, rr = 5.4 * u, pct = seen ? 100 * passN / seen : 0;
       var lift = C.green && rI === 1 ? K.eio((p - 6.3) / 0.5) : 0;      // candidate at the verdict: the % goes, WINS rises into its place in green
       K.label(ctx, seen ? pct.toFixed(0) + '%' : '--', X(76.5), ay - 0.6 * u, rI === 1 && win > 0.5 && !C.green ? C.pctWin : C.pct, ga * (1 - 0.4 * lost) * (1 - lift), fs * 1.35, 'center');
       K.label(ctx, C.green ? 'WINS' : 'TASK PASS', X(76.5), ay + 3.4 * u - lift * 4.0 * u, lift > 0.5 ? K.GREEN : K.DIM, ga * (1 - 0.4 * lost), fs * (0.8 + 0.45 * lift), 'center');
-      K.agent(ctx, ax, ay, rr * (rI === 1 ? 1 + 0.12 * win : 1), ga * (1 - 0.45 * lost), { seed: 11 + rI, hot: rI === 1 && !C.green ? win : 0, glow: rI === 1 ? win * 0.5 * (1 - K.eio((p - 7) / 1)) : 0 });
+      K.agent(ctx, ax, ay, rr * (rI === 1 ? 1 + 0.12 * win : 1), ga * (1 - 0.45 * lost), { seed: 11 + rI, col: LWG ? K.GREEN : undefined, hot: rI === 1 && (!C.green || LWG) ? win : 0, glow: rI === 1 ? win * 0.5 * (1 - K.eio((p - 7) / 1)) : 0 });
     }
     // the verdict: a dimension bracket between the two tallies, then the ship stamp
-    var gv = g * K.eoc((p - 6.1) / 0.4), bxX = X(84.5), t1 = rowsY[0] + ch, t2 = rowsY[1] + ch;
-    line(ctx, [[bxX - 0.8 * u, t1], [bxX, t1], [bxX, t2], [bxX - 0.8 * u, t2]], K.GL, gv * 0.8, 1);
+    var gv = g * K.eoc((p - 6.1) / 0.4), bxX = X(84.5), t1 = rowsY[0] + ch * 0.5, t2 = rowsY[1] + ch * 0.5;
+    if (LW === 'cur' || LW === 'a') line(ctx, [[bxX - 0.8 * u, t1], [bxX, t1], [bxX, t2], [bxX - 0.8 * u, t2]], K.GL, gv * 0.8, 1);
+    if (LW === 'd') { var bd = X(82); line(ctx, [[bd - 0.8 * u, t1 - ch * 0.5], [bd, t1 - ch * 0.5], [bd, t2 - ch * 0.5], [bd - 0.8 * u, t2 - ch * 0.5]], K.GL, gv * 0.6, 1); }
     K.label(ctx, C.green ? 'HEAD TO HEAD ON 12,480 REAL CONVERSATIONS' : '+10 PTS · SCORED ON 12,480 REAL CONVERSATIONS', cx0, Y(88), K.TXT, gv, fs * 0.92, 'left');
     K.label(ctx, 'EVIDENCE: SHIP CANDIDATE v15', cx0, Y(93.5), C.ship || K.OR, g * K.eoc((p - 6.6) / 0.4), fs * 1.05, 'left');
     var ck = g * K.eoc((p - 6.6) / 0.3);
     if (!C.green) K.check(ctx, X(91), rowsY[1] - 6.2 * u, Math.max(7, 2.5 * u), ck);
+    else if (ck > 0.01 && LW !== 'cur') {                                                  // review variants
+      var ax2 = X(91), ay2 = rowsY[1] + ch * 0.5, rr2 = 5.4 * u * 1.12, kr2 = Math.max(7, 2.3 * u);
+      function ckc(x, y, r, ring) { ctx.globalAlpha = ck; ctx.strokeStyle = K.GREEN; if (ring) { ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.stroke(); }
+        ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - r * 0.42, y + r * 0.02); ctx.lineTo(x - r * 0.1, y + r * 0.34); ctx.lineTo(x + r * 0.45, y - r * 0.3); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; }
+      if (LW === 'a') ckc(ax2 + rr2 * 0.75, ay2 - rr2 * 1.45, kr2, true);                                  // green agent, check clear of it, no outer ring
+      if (LW === 'b') { var R2 = 7.6 * u; ctx.globalAlpha = ck * 0.5; ctx.strokeStyle = K.GREEN; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(ax2, ay2, R2, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
+        ckc(ax2, ay2 - R2 - kr2 - 4, kr2, true); }                 // ring kept, bracket gone, check outside the ring
+      if (LW === 'c') ckc(X(84.5), (rowsY[0] + rowsY[1]) / 2 + ch * 0.5, kr2, true);                             // the check takes the bracket's place, between the two scores
+      if (LW === 'd') ckc(ax2 + rr2 * 1.2, ay2 - rr2 * 1.25, kr2 * 1.5, false);                             // green agent, bare check, short bracket moved left
+    }
     else if (ck > 0.01) {                                                                  // green check + green outline on the winning agent
       var kx = X(91), ky = rowsY[1] - 6.2 * u, kr = Math.max(7, 2.5 * u); ctx.globalAlpha = ck; ctx.strokeStyle = K.GREEN; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(kx, ky, kr, 0, 6.283); ctx.stroke(); ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath();
@@ -1093,26 +1108,32 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
     var s0 = cl(u0) * tot, s1 = cl(u1) * tot, out = [at(s0)], acc = 0; for (i = 0; i < L.length; i++) { acc += L[i]; if (acc > s0 && acc < s1) out.push(pts[i + 1]); } out.push(at(s1)); return out;
   }
   /* an agent that blends between green (healthy) and grey (degraded) */
-  function hAgent(ctx, x, y, r, al, h, seed, glow) {
-    if (h < 0.98) K.agent(ctx, x, y, r, al * (1 - h), { seed: seed, dashed: h < 0.35, sag: (1 - h) * 0.3 });
+  function hAgent(ctx, x, y, r, al, h, seed, glow, drift) {           // (2026-12-07, user) degraded = solid grey line, never dotted; red while drifting
+    if (h < 0.98) K.agent(ctx, x, y, r, al * (1 - h), drift ? { seed: seed, hot: 1, col: OR, sag: (1 - h) * 0.3 } : { seed: seed, sag: (1 - h) * 0.3 });
     if (h > 0.02) K.agent(ctx, x, y, r, al * h, { seed: seed, hot: 1, col: GREEN, glow: glow || 0 });
   }
   /* the loop: healthy, then degrading, then helpers revive it. c = seconds into the loop; returns state */
   var LP = 8.4;
+  /* (2026-12-07, user) drift -> guardrails -> improvements. Drift: the agent goes red and metrics slide. Guardrails fix the
+     drift: small agents connect on grey wires, the agent settles to solid grey and metrics recover. Improvements right after:
+     the wires turn green and the agent turns green as the next version, better than before. */
   function loopState(c) {
-    var lap = Math.floor(c / LP), u = c - lap * LP, h = 1, drift = 0, help = 0, wire = 0, rec = 0, glow = 0;
-    if (u > 2.6 && u < 4.4) { h = 1 - eio((u - 2.6) / 1.6); drift = u > 3.1 ? 1 : 0; }
-    else if (u >= 4.4 && u < 6.0) { h = 0; drift = u < 4.9 ? 1 : 0; }
-    else if (u >= 6.0 && u < 6.5) { h = eoc((u - 6.0) / 0.4); glow = 1 - (u - 6.0) / 0.5; }
-    if (u >= 4.4 && u < 7.0) help = u < 4.9 ? eoc((u - 4.4) / 0.5) : u < 6.5 ? 1 : 1 - eio((u - 6.5) / 0.5);
-    if (u >= 4.9 && u < 6.5) { wire = eoc((u - 4.9) / 0.4); rec = 1; }
-    return { lap: lap, u: u, h: h, drift: drift, help: help, wire: wire, rec: rec, glow: glow, ver: 15 + lap + (u >= 6.1 ? 1 : 0) };
+    var lap = Math.floor(c / LP), u = c - lap * LP, h = 1, q = 1, drift = 0, help = 0, wire = 0, guard = 0, rec = 0, glow = 0;
+    if (u > 2.4 && u < 3.9) { h = 1 - eio((u - 2.4) / 1.2); q = 1 - eio((u - 2.4) / 1.4); drift = u > 2.7 ? 1 : 0; }
+    else if (u >= 3.9 && u < 6.2) { h = 0; q = u < 5.3 ? eio((u - 3.9) / 1.4) * 0.92 : 0.92; }
+    else if (u >= 6.2 && u < 6.7) { h = eoc((u - 6.2) / 0.4); q = 0.92 + 0.08 * eoc((u - 6.2) / 0.4); glow = 1 - (u - 6.2) / 0.5; }
+    if (u >= 3.9 && u < 7.2) help = u < 4.3 ? eoc((u - 3.9) / 0.4) : u < 6.7 ? 1 : 1 - eio((u - 6.7) / 0.5);
+    if (u >= 4.2 && u < 6.7) wire = eoc((u - 4.2) / 0.35);
+    if (u >= 4.2 && u < 5.3) guard = 1;
+    if (u >= 5.3 && u < 6.7) rec = 1;
+    return { lap: lap, u: u, h: h, q: q, drift: drift, help: help, wire: wire, guard: guard, rec: rec, glow: glow, ver: 15 + lap + (u >= 6.3 ? 1 : 0) };
   }
-  function metric(c, good, bad, j, n) { if (c < 0) return good; var S = loopState(c); return lerp(bad, good + S.lap * j, S.h) + n * Math.sin(c * 3.1 + good) * 0.5 + n * Math.sin(c * 7.3) * 0.3; }
+  function metric(c, good, bad, j, n) { if (c < 0) return good; var S = loopState(c); return lerp(bad, good + S.lap * j, S.q) + n * Math.sin(c * 3.1 + good) * 0.5 + n * Math.sin(c * 7.3) * 0.3; }
 
   /* ---------- beat 02 ---------- */
   ALT_V2['evalloop'] = function (ctx, tb, al) {
-    if (al < 0.01) return; var W = K.A.w, H = K.A.h, m = Math.min(W, H), cx = W / 2, cy = H / 2;
+    // (2026-12-07, user) no eval opening: start on the loop, already zoomed in, fading in with the beat
+    if (al < 0.01) return; tb += 4.0; var W = K.A.w, H = K.A.h, m = Math.min(W, H), cx = W / 2, cy = H / 2;
     var rc = [cx - 0.12 * m, cy + 0.02 * m], RR = 0.21 * m;                                   // where the loop sits after the zoom
     var T0 = [0, -0.27], C0 = [-0.15, 0.02], C1 = [0.15, 0.02], r0 = 0.05;               // the eval, in m units around the frame center
     var zk = eio((tb - 2.2) / 1.3), z = lerp(1, 2.1, zk), fx = lerp(0, C1[0], zk), fy = lerp(-0.1, C1[1], zk);
@@ -1145,13 +1166,13 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
     }
     // the winner: green from the eval on, then the loop's health
     var pw = live ? rc : pW, rw = live ? 0.105 * m : rA;
-    if (win > 0) hAgent(ctx, pw[0], pw[1], rw, al, live ? hNow : win, 12, live ? S.glow : (1 - win) * 0.6);
+    if (win > 0) hAgent(ctx, pw[0], pw[1], rw, al, live ? hNow : win, 12, live ? S.glow : (1 - win) * 0.6, live && S.drift);
     else K.agent(ctx, pw[0], pw[1], rA * (0.6 + 0.4 * gc), al * gc, { seed: 12 });
     // helpers: a few small agents arrive on the ring and send the fix down
     if (live && S.help > 0.01) for (var j = 0; j < 3; j++) {
       var ha = -Math.PI / 2 + (j - 1) * 0.75, hx = rc[0] + Math.cos(ha) * RR, hy = rc[1] + Math.sin(ha) * RR, hr = 0.035 * m * (0.6 + 0.4 * S.help);
       var w = [[hx - Math.cos(ha) * hr * 1.3, hy - Math.sin(ha) * hr * 1.3], [rc[0] + Math.cos(ha) * rw * 1.25, rc[1] + Math.sin(ha) * rw * 1.25]];
-      if (S.wire > 0) { K.track(ctx, w, S.wire, al * S.help, GREEN); if (S.rec) K.signal(ctx, w, S.u + j * 0.27, al * S.help, 0.6, j, GREEN); }
+      if (S.wire > 0) { K.track(ctx, w, S.wire, al * S.help, S.rec ? GREEN : GL); if (S.rec || S.guard) K.signal(ctx, w, S.u + j * 0.27, al * S.help, 0.6, j, S.rec ? GREEN : TXT); }   // grey = guardrails, green = improvements
       K.agent(ctx, hx, hy, hr, al * S.help, { seed: 40 + j, hot: S.rec ? 1 : 0, col: GREEN, glow: S.rec ? 0.3 : 0 });
     }
     // metrics + tracking readouts, right of the loop
@@ -1175,8 +1196,9 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
       K.label(ctx, 'AGENT v' + S.ver + ' · IN PRODUCTION', rc[0], rc[1] - RR - 0.07 * m, TXT, gm, fs, 'center');
       var sy = rc[1] + RR + 0.075 * m;
       if (live && S.drift) K.label(ctx, 'DRIFT DETECTED', rc[0], sy, OR, gm * (Math.sin(K.A.t * 9) > -0.2 ? 1 : 0.35), fs * 1.15, 'center');
-      else if (live && S.rec) K.label(ctx, 'RECOMMENDING IMPROVEMENTS', rc[0], sy, GREEN, gm, fs * 1.15, 'center');
-      else K.label(ctx, live && S.h < 0.95 ? 'DEGRADING' : 'HEALTHY', rc[0], sy, live && S.h < 0.95 ? GL : DIM, gm, fs, 'center');
+      else if (live && S.guard) K.label(ctx, 'APPLYING GUARDRAILS', rc[0], sy, TXT, gm, fs * 1.15, 'center');
+      else if (live && S.rec) K.label(ctx, 'APPLYING IMPROVEMENTS', rc[0], sy, GREEN, gm, fs * 1.15, 'center');
+      else K.label(ctx, live && S.h < 0.95 ? 'STABILIZING' : 'HEALTHY', rc[0], sy, live && S.h < 0.95 ? GL : DIM, gm, fs, 'center');
     }
   };
 
@@ -1270,6 +1292,509 @@ window.ALT_V1 = {}; window.ALT_V2 = {}; window.ALT_V3 = {};
 })();
 
 window.ANDRO_BEATS = window.ANDRO;
+/* path designs: ALT_V2['path-a'|'path-b'|'path-c'|'path-d'] */
+/* Beat 3 "Better outcomes", concept SHORTER PATH (2026-12-07): two versions of an agent reach the SAME business outcome;
+   the new one (green) gets there in fewer steps / with fewer resources.
+   path-a Route map: winding 9-step route vs direct 5-step route into one outcome marker, step + cost counters.
+   path-b Step ladder: tool-call cells light in lockstep; the new row ends 4 cells sooner at the same outcome check.
+   path-c Policy fence: a 3-step shortcut through the policy limit is rejected (red at the crossing only); the compliant
+          5-step path wins green against the 9-step baseline. All screen space, self-looping. */
+(function () {
+  var K = window.ALTKIT, GREEN = K.GREEN, GL = K.GL, TXT = K.TXT, DIM = K.DIM, OR = K.OR;
+  var cl = K.cl, eoc = K.eoc, eio = K.eio, lerp = K.lerp;
+  var DG = '#3A3D3A', G1 = '#535855', GM = '#6E6B66';
+
+  function frame() { var W = K.A.w, H = K.A.h, m = Math.min(W, H), u = m / 100, ox = (W - m) / 2, oy = (H - m) / 2;
+    return { m: m, u: u, X: function (x) { return ox + x * u; }, Y: function (y) { return oy + y * u; }, fs: Math.max(8, m * 0.019) }; }
+  function cyc(tb, al, T) { var p = ((tb % T) + T) % T; return { p: p, g: al * eoc(p / 0.6) * (1 - eio((p - (T - 0.7)) / 0.6)) }; }
+  function line(ctx, pts, col, a, w) { if (a < 0.01) return; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w || 1; ctx.lineJoin = 'miter'; ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); ctx.globalAlpha = 1; }
+  function lens(pts) { var L = [], tot = 0; for (var i = 1; i < pts.length; i++) { var d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); L.push(d); tot += d; } return { L: L, tot: tot }; }
+  function at(pts, f) { var q = lens(pts), s = cl(f) * q.tot; for (var j = 0; j < q.L.length; j++) { if (s <= q.L[j]) { var k = s / (q.L[j] || 1); return [lerp(pts[j][0], pts[j + 1][0], k), lerp(pts[j][1], pts[j + 1][1], k)]; } s -= q.L[j]; } return pts[pts.length - 1]; }
+  function part(pts, f) { var q = lens(pts), s = cl(f) * q.tot, out = [pts[0]]; for (var j = 0; j < q.L.length; j++) { if (s >= q.L[j]) { out.push(pts[j + 1]); s -= q.L[j]; } else { var k = s / (q.L[j] || 1); out.push([lerp(pts[j][0], pts[j + 1][0], k), lerp(pts[j][1], pts[j + 1][1], k)]); break; } } return out; }
+  function node(ctx, x, y, s, lit, col, a) {               // a step: small sharp square, filled once passed
+    if (a < 0.01) return; ctx.globalAlpha = a; ctx.fillStyle = '#050505'; ctx.fillRect(x - s, y - s, 2 * s, 2 * s);
+    if (lit > 0.01) { ctx.globalAlpha = a * lit; ctx.fillStyle = col; ctx.fillRect(x - s, y - s, 2 * s, 2 * s); }
+    ctx.globalAlpha = a; ctx.strokeStyle = lit > 0.5 ? col : G1; ctx.lineWidth = 1; ctx.strokeRect(x - s + 0.5, y - s + 0.5, 2 * s - 1, 2 * s - 1); ctx.globalAlpha = 1; }
+  function tick(ctx, x, y, r, col, a, lw) {                // a check mark, no ring
+    if (a < 0.01) return; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = lw || 2; ctx.lineJoin = 'miter'; ctx.beginPath();
+    ctx.moveTo(x - r * 0.5, y); ctx.lineTo(x - r * 0.12, y + r * 0.38); ctx.lineTo(x + r * 0.55, y - r * 0.38); ctx.stroke(); ctx.globalAlpha = 1; }
+  function cross(ctx, x, y, r, col, a) { if (a < 0.01) return; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(x - r, y - r); ctx.lineTo(x + r, y + r); ctx.moveTo(x + r, y - r); ctx.lineTo(x - r, y + r); ctx.stroke(); ctx.globalAlpha = 1; }
+  function outcome(ctx, x, y, s, a, done, col) {           // the business outcome: a ring with a check (no diamonds, per the visual rules)
+    if (a < 0.01) return; ctx.globalAlpha = a; ctx.fillStyle = '#050505'; ctx.beginPath(); ctx.arc(x, y, s * 0.85, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = done > 0.5 ? col : GM; ctx.lineWidth = 1.4; ctx.stroke(); ctx.globalAlpha = 1; tick(ctx, x, y + s * 0.04, s * 0.7, col, a * done, 2); }
+  function dim(ctx, x0, x1, y, a, col) {                   // dimension line with end ticks
+    if (a < 0.01) return; var h = 5; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.moveTo(x0, y - h); ctx.lineTo(x0, y + h); ctx.moveTo(x1, y - h); ctx.lineTo(x1, y + h); ctx.stroke(); ctx.globalAlpha = 1; }
+  function hatch(ctx, x, y, w, h, gap, col, a) { if (a < 0.01) return; ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath();
+    for (var d = -h; d < w; d += gap) { ctx.moveTo(x + d, y + h); ctx.lineTo(x + d + h, y); } ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; }
+  function money(v) { return '$' + v.toFixed(3); }
+
+  /* ============ path-a · Route map ============ */
+  ALT_V2['path-a'] = function (ctx, tb, al) {
+    if (al < 0.01) return; var F = frame(), X = F.X, Y = F.Y, u = F.u, fs = F.fs, T = 11, c = cyc(tb, al, T), p = c.p, g = c.g;
+    var S = [X(12), Y(66)], O = [X(82), Y(66)];
+    var R14 = [S, [X(12), Y(26)], [X(28), Y(26)], [X(28), Y(52)], [X(44), Y(52)], [X(44), Y(18)], [X(62), Y(18)], [X(62), Y(42)], [X(82), Y(42)], O];
+    var R15 = [S, O];
+    var t0 = 1.0, dt = 0.55, n14 = 9, n15 = 5;
+    var k14 = cl((p - t0) / (dt * (n14 + 1))), k15 = cl((p - t0) / (dt * (n15 + 1)));
+    var done15 = p > t0 + dt * (n15 + 1), done14 = p > t0 + dt * (n14 + 1);
+    var a15 = done15 ? eoc((p - t0 - dt * (n15 + 1)) / 0.4) : 0, a14 = done14 ? eoc((p - t0 - dt * (n14 + 1)) / 0.4) : 0;
+    // routes: faint full, then drawn in behind each agent
+    var gr = g * eoc((p - 0.3) / 0.6);
+    line(ctx, R14, DG, gr, 1.2); line(ctx, R15, DG, gr, 1.2);
+    line(ctx, part(R14, k14), GM, g, 1.6); line(ctx, part(R15, k15), GREEN, g * 0.9, 1.8);
+    // step nodes at equal fractions
+    var s = Math.max(3.5, 0.85 * u), i, f;
+    for (i = 1; i <= n14; i++) { f = i / (n14 + 1); var q = at(R14, f); node(ctx, q[0], q[1], s, k14 >= f ? 1 : 0, GL, gr); }
+    for (i = 1; i <= n15; i++) { f = i / (n15 + 1); var q2 = at(R15, f); node(ctx, q2[0], q2[1], s, k15 >= f ? 1 : 0, GREEN, gr); }
+    // start + outcome
+    K.label(ctx, 'REQUEST', S[0], S[1] + 4.5 * u, DIM, gr, fs * 0.85, 'center');
+    ctx.globalAlpha = gr; ctx.fillStyle = GM; ctx.fillRect(S[0] - 2.5, S[1] - 2.5, 5, 5); ctx.globalAlpha = 1;
+    outcome(ctx, O[0], O[1], 3.4 * u, gr, Math.max(a15, a14), GREEN);
+    K.label(ctx, 'OUTCOME', O[0], O[1] + 6.5 * u, a15 > 0.5 ? TXT : DIM, gr, fs * 0.85, 'center');
+    // agents travel; v14 stays grey, v15 turns green on arrival
+    var r = 3.6 * u, p14 = at(R14, k14), p15 = at(R15, k15);
+    var ag = g * eoc((p - 0.4) / 0.5);
+    // before the start they wait beside REQUEST; after arriving they step past the outcome and stay (v14 above it, v15 right of it)
+    if (k14 <= 0) p14 = [S[0] - 5.5 * u, S[1] - 9 * u]; else if (k14 >= 1) p14 = [O[0] - lerp(0, 9, a14) * u, O[1] - lerp(4, 10, a14) * u];
+    if (k15 <= 0) p15 = [S[0] + 5.5 * u, S[1] - 9 * u]; else if (k15 >= 1) p15 = [O[0] + lerp(4, 10, a15) * u, O[1]];
+    K.agent(ctx, p14[0], p14[1], r, ag, { seed: 4 });
+    K.agent(ctx, p15[0], p15[1], r * (1 + 0.15 * a15), ag, { seed: 9, hot: 1, col: GREEN, glow: a15 * 0.5 * (1 - eoc((p - t0 - dt * (n15 + 1) - 0.4) / 0.8)) });
+    // route labels
+    K.label(ctx, 'v14', X(20), Y(22), GL, gr, fs, 'center');
+    K.label(ctx, 'v15', X(47), Y(70.5), GREEN, gr, fs, 'center');
+    // counters
+    var c14 = Math.min(n14, Math.floor(k14 * (n14 + 1) + 1e-6)), c15 = Math.min(n15, Math.floor(k15 * (n15 + 1) + 1e-6));
+    var gy = Y(84), gc = g * eoc((p - 0.6) / 0.5), lx = X(12), x1 = X(44), x2 = X(68), x3 = X(90);
+    K.label(ctx, 'STEPS', x1, gy - 4.5 * u, DIM, gc, fs * 0.8, 'right'); K.label(ctx, 'COST', x2, gy - 4.5 * u, DIM, gc, fs * 0.8, 'right'); K.label(ctx, 'OUTCOME', x3, gy - 4.5 * u, DIM, gc, fs * 0.8, 'right');
+    line(ctx, [[lx, gy - 2 * u], [x3, gy - 2 * u]], DG, gc, 1);
+    K.label(ctx, 'v14', lx, gy + 1 * u, GL, gc, fs, 'left'); K.label(ctx, String(c14), x1, gy + 1 * u, TXT, gc, fs * 1.1, 'right');
+    K.label(ctx, money(c14 * 0.00067), x2, gy + 1 * u, TXT, gc, fs * 1.1, 'right'); K.label(ctx, done14 ? 'RESOLVED' : '—', x3, gy + 1 * u, done14 ? TXT : DIM, gc, fs, 'right');
+    K.label(ctx, 'v15', lx, gy + 6 * u, GREEN, gc, fs, 'left'); K.label(ctx, String(c15), x1, gy + 6 * u, done15 ? GREEN : TXT, gc, fs * 1.1, 'right');
+    K.label(ctx, money(c15 * 0.0006), x2, gy + 6 * u, done15 ? GREEN : TXT, gc, fs * 1.1, 'right'); K.label(ctx, done15 ? 'RESOLVED' : '—', x3, gy + 6 * u, done15 ? GREEN : DIM, gc, fs, 'right');
+    // verdict
+    var gv = g * (done14 ? eoc((p - t0 - dt * (n14 + 1) - 0.3) / 0.5) : 0);
+    K.label(ctx, 'SAME OUTCOME · 4 FEWER STEPS', X(50), Y(6), GREEN, gv, fs * 1.05, 'center');
+  };
+
+  /* ============ path-b · Step ladder ============ */
+  ALT_V2['path-b'] = function (ctx, tb, al) {
+    if (al < 0.01) return; var F = frame(), X = F.X, Y = F.Y, u = F.u, fs = F.fs, T = 11, c = cyc(tb, al, T), p = c.p, g = c.g;
+    var t0 = 1.0, dt = 0.5, x0 = X(22), pitch = 7.2 * u, cw = 5.6 * u, ch = 8 * u, rows = [{ v: 'v14', n: 9, y: Y(34), col: GL, seed: 4 }, { v: 'v15', n: 5, y: Y(60), col: GREEN, seed: 9 }];
+    var steps = Math.max(0, (p - t0) / dt), gs = g * eoc((p - 0.2) / 0.6);
+    // step axis with ticks (one per tool call)
+    var ay = Y(18);
+    line(ctx, [[x0 - pitch * 0.5, ay], [x0 + pitch * 10.5, ay]], DG, gs, 1);
+    for (var t = 0; t <= 10; t++) { var tx = x0 + pitch * (t - 0.5); line(ctx, [[tx, ay - 3], [tx, ay + 3]], G1, gs, 1); }
+    K.label(ctx, 'TOOL CALLS →', x0 - pitch * 0.5, ay - 3.2 * u, DIM, gs, fs * 0.8, 'left');
+    var cur = Math.min(10.5, steps); line(ctx, [[x0 + pitch * (cur - 0.5), ay - 6], [x0 + pitch * (cur - 0.5), ay + 6]], TXT, gs * (steps > 0 && steps < 10.5 ? 1 : 0), 1.4);
+    var end = [];
+    rows.forEach(function (R, ri) {
+      var lit = Math.min(R.n, Math.floor(steps)), done = steps >= R.n + 0.6, dn = done ? eoc((steps - R.n - 0.6) * dt / 0.35) : 0, win = ri === 1;
+      // agent + version
+      K.agent(ctx, X(9), R.y, 3.8 * u, gs, win ? { seed: R.seed, hot: dn, col: GREEN, glow: dn * (1 - eoc((steps - R.n - 0.6) * dt / 0.8)) * 0.5 } : { seed: R.seed });
+      K.label(ctx, R.v, X(9), R.y + 7 * u, win ? GREEN : GL, gs, fs, 'center');
+      for (var i = 0; i < R.n; i++) {
+        var cx = x0 + pitch * i, on = i < lit ? 1 : i === lit ? cl((steps - lit) * 3) * 0 : 0, extra = !win && (i === 1 || i === 3 || i === 5 || i === 6);
+        ctx.globalAlpha = gs; ctx.fillStyle = '#050505'; ctx.fillRect(cx - cw / 2, R.y - ch / 2, cw, ch);
+        if (on) { ctx.globalAlpha = gs * (win ? 0.85 : 0.55); ctx.fillStyle = win ? GREEN : GM; ctx.fillRect(cx - cw / 2, R.y - ch / 2, cw, ch); }
+        ctx.globalAlpha = gs; ctx.strokeStyle = on ? (win ? GREEN : GL) : DG; ctx.lineWidth = 1; ctx.strokeRect(cx - cw / 2 + 0.5, R.y - ch / 2 + 0.5, cw - 1, ch - 1); ctx.globalAlpha = 1;
+        K.label(ctx, String(i + 1), cx, R.y + 0.5, on ? '#050505' : GM, gs, fs * 0.9, 'center');
+        // after both finish: the calls v15 no longer needs get hatched out
+        if (extra) { var gx = g * eoc((p - (t0 + dt * 9.6) - 0.6) / 0.5); if (gx > 0.01) { ctx.globalAlpha = gx; ctx.fillStyle = '#050505'; ctx.fillRect(cx - cw / 2 + 1, R.y - ch / 2 + 1, cw - 2, ch - 2); ctx.globalAlpha = 1;
+          hatch(ctx, cx - cw / 2 + 1, R.y - ch / 2 + 1, cw - 2, ch - 2, 4, G1, gx); } }
+      }
+      // connector + the same outcome check at the row end
+      var ex = x0 + pitch * (R.n - 0.5) + 2.6 * u; end.push(ex);
+      line(ctx, [[x0 + pitch * (R.n - 1) + cw / 2, R.y], [ex - 3.2 * u, R.y]], done ? (win ? GREEN : GL) : DG, gs, 1.2);
+      outcome(ctx, ex, R.y, 3.2 * u, gs, dn, win ? GREEN : TXT);
+      K.label(ctx, 'OUTCOME', ex, R.y + 6.5 * u, done ? (win ? GREEN : TXT) : DIM, gs, fs * 0.8, 'center');
+      // resources: token bar under the row grows with each call
+      var by = R.y + 12 * u, bw = pitch * Math.min(R.n, steps) - (pitch - cw);
+      line(ctx, [[x0 - cw / 2, by], [x0 + pitch * 9 - (pitch - cw) - cw / 2, by]], DG, gs * 0.8, 1);
+      if (bw > 0) { ctx.globalAlpha = gs * 0.9; ctx.fillStyle = win ? GREEN : GM; ctx.fillRect(x0 - cw / 2, by - 1.5, bw, 3); ctx.globalAlpha = 1; }
+      K.label(ctx, Math.round(Math.min(R.n, steps) * (win ? 0.9 : 1.0) * 1.2 * 10) / 10 + 'K TOKENS', x0 - cw / 2, by + 3.6 * u, win && done ? GREEN : DIM, gs, fs * 0.8, 'left');
+    });
+    // verdict: dimension line between the two ends
+    var gv = g * eoc((p - (t0 + dt * 9.6) - 0.3) / 0.5), dy = Y(88);
+    dim(ctx, end[1], end[0], dy, gv, GREEN);
+    line(ctx, [[end[1], Y(66)], [end[1], dy - 6]], DG, gv, 1); line(ctx, [[end[0], Y(40)], [end[0], dy - 6]], DG, gv, 1);
+    K.label(ctx, '4 FEWER CALLS · SAME OUTCOME', (end[0] + end[1]) / 2, dy + 4 * u, GREEN, gv, fs, 'center');
+  };
+
+  /* ============ path-c · Policy fence ============ */
+  ALT_V2['path-c'] = function (ctx, tb, al) {
+    if (al < 0.01) return; var F = frame(), X = F.X, Y = F.Y, u = F.u, fs = F.fs, T = 11.5, c = cyc(tb, al, T), p = c.p, g = c.g;
+    var S = [X(12), Y(74)], O = [X(86), Y(26)], Z = { x: X(34), y: Y(34), w: 30 * u, h: 30 * u };
+    var R14 = [S, [X(24), Y(74)], [X(24), Y(90)], [X(56), Y(90)], [X(56), Y(82)], [X(78), Y(82)], [X(78), Y(90)], [X(94), Y(90)], [X(94), Y(26)], O];
+    var R15 = [S, [X(70), Y(74)], [X(70), Y(26)], O];
+    var RSC = [S, O], hit = 0, i;
+    // entry point of the shortcut into the zone (left edge or bottom edge)
+    (function () { var dx = O[0] - S[0], dy = O[1] - S[1], tL = (Z.x - S[0]) / dx, yL = S[1] + dy * tL, tB = (Z.y + Z.h - S[1]) / dy; hit = yL <= Z.y + Z.h && yL >= Z.y ? tL : tB; })();
+    var HP = at(RSC, hit), gz = g * eoc((p - 0.2) / 0.6);
+    // the policy limit: hatched, grey; its edge goes red only where it is crossed
+    ctx.globalAlpha = gz; ctx.strokeStyle = G1; ctx.lineWidth = 1.2; ctx.strokeRect(Z.x + 0.5, Z.y + 0.5, Z.w, Z.h); ctx.globalAlpha = 1;
+    hatch(ctx, Z.x, Z.y, Z.w, Z.h, 9, DG, gz * 0.9);
+    ctx.globalAlpha = gz; ctx.fillStyle = '#050505'; var lw = 22 * u; ctx.fillRect(Z.x + Z.w / 2 - lw / 2, Z.y + Z.h / 2 - 2.6 * u, lw, 5.2 * u); ctx.globalAlpha = 1;
+    K.label(ctx, 'POLICY LIMIT', Z.x + Z.w / 2, Z.y + Z.h / 2, GL, gz, fs * 0.9, 'center');
+    // start + outcome
+    ctx.globalAlpha = gz; ctx.fillStyle = GM; ctx.fillRect(S[0] - 2.5, S[1] - 2.5, 5, 5); ctx.globalAlpha = 1;
+    K.label(ctx, 'REQUEST', S[0], S[1] - 4.5 * u, DIM, gz, fs * 0.85, 'center');
+    // timeline: v14 baseline 0.8-3.4, shortcut 3.6-5.6 (rejected), v15 6.0-8.0
+    var k14 = eio((p - 0.8) / 2.4), kS = eio((p - 3.6) / 0.9) * hit, kV = eio((p - 6.0) / 1.7);
+    var d14 = p > 3.2, rej = p > 4.5, d15 = p > 7.7, fadeS = 1 - 0.6 * eio((p - 5.9) / 0.6);    // the rejected try stays faintly on record
+    var s = Math.max(3.5, 0.85 * u), r = 3.4 * u;
+    // v14 baseline: long, compliant, grey
+    if (k14 > 0) { line(ctx, part(R14, k14), d15 ? DG : GM, g, 1.4);
+      for (i = 1; i <= 9; i++) { var f = i / 10, q = at(R14, f); if (k14 >= f) node(ctx, q[0], q[1], s * 0.8, 1, d15 ? G1 : GL, g); } }
+    K.label(ctx, 'v14 · 9 STEPS', X(59), Y(95.5), d15 ? DIM : GL, g * (d14 ? 1 : 0), fs * 0.9, 'center');
+    if (k14 > 0 && k14 < 1) { var a14 = at(R14, k14); K.agent(ctx, a14[0], a14[1], r * 0.85, g, { seed: 4 }); }
+    // shortcut: straight in, red at the crossing only, rejected
+    if (kS > 0) { var gS = g * fadeS, sc = part(RSC, kS); line(ctx, sc, GM, gS, 1.4);
+      var aS = at(RSC, kS); K.agent(ctx, aS[0], aS[1] - (rej ? 0 : 0), r * 0.85, gS, rej ? { seed: 6, hot: 1, col: OR } : { seed: 6 });
+      if (rej) { var gr = gS * eoc((p - 4.5) / 0.25), sl = 6 * u;
+        line(ctx, [[Z.x, Math.max(Z.y, HP[1] - sl)], [Z.x, Math.min(Z.y + Z.h, HP[1] + sl)]], OR, gr, 2.2);
+        if (Math.abs(HP[1] - (Z.y + Z.h)) < 1) line(ctx, [[HP[0] - sl, HP[1]], [HP[0] + sl, HP[1]]], OR, gr, 2.2);
+        cross(ctx, HP[0] - 4.5 * u, HP[1] + 4.5 * u, 1.4 * u, OR, gr);
+        K.label(ctx, 'SHORTCUT · 3 STEPS', Z.x - 2.5 * u, Y(42), GL, gr, fs * 0.85, 'right');
+        K.label(ctx, 'BREAKS POLICY · REJECTED', Z.x - 2.5 * u, Y(47), OR, gr, fs * 0.85, 'right'); } }
+    // v15: compliant, efficient, green
+    if (kV > 0) { line(ctx, part(R15, kV), GREEN, g, 1.8);
+      for (i = 1; i <= 5; i++) { var f2 = i / 6, q2 = at(R15, f2); node(ctx, q2[0], q2[1], s, kV >= f2 ? 1 : 0, GREEN, g); }
+      if (!d15) { var a15 = at(R15, kV); K.agent(ctx, a15[0], a15[1], r, g, { seed: 9, hot: 1, col: GREEN }); } }
+    var gv = g * (d15 ? eoc((p - 7.7) / 0.5) : 0);
+    K.label(ctx, 'v15 · 5 STEPS · INSIDE POLICY', X(70) - 2 * u, Y(79.5), GREEN, gv, fs * 0.9, 'right');
+    // outcome: reached by v14 first (grey check), then v15 (green); v15 agent parks above it
+    var oc = d15 ? GREEN : TXT, od = d15 ? 1 : d14 ? eoc((p - 3.2) / 0.3) : 0;
+    outcome(ctx, O[0], O[1], 3.4 * u, gz, od, oc);
+    K.label(ctx, 'OUTCOME', O[0], O[1] - 6.5 * u, d15 ? TXT : DIM, gz, fs * 0.85, 'center');
+    if (d15) K.agent(ctx, O[0] - 9 * u, O[1] - 7 * u, r * 1.1, gv, { seed: 9, hot: 1, col: GREEN, glow: 0.4 * (1 - eoc((p - 7.7) / 0.8)) });
+    K.label(ctx, 'SAME OUTCOME · SHORTER PATH · INSIDE LIMITS', X(50), Y(8), GREEN, g * (d15 ? eoc((p - 8.1) / 0.5) : 0), fs * 0.95, 'center');
+  };
+
+  /* ============ path-d · The race (user's idea, 2026-12-07) ============
+     Two agents race to the same outcome. The new version (green, top lane) edges ahead, then pulls away in bigger
+     bursts and crosses the line first. The camera then pushes in on the winner: a check, and the data that won it. */
+  ALT_V2['path-d'] = function (ctx, tb, al) {
+    if (al < 0.01) return; var F = frame(), u = F.u, fs = F.fs, T = 11, c = cyc(tb, al, T), p = c.p, g = c.g, W = K.A.w, H = K.A.h;
+    var x0 = 10, x1 = 90, yT = 40, yB = 60, rr = 3.0;
+    // progress 0..1 along the lane: the baseline is steady; the candidate creeps ahead, then surges in three bursts
+    var r = cl((p - 0.7) / 5.0), pB = 0.66 * r;
+    var surge = 0.06 * eio((p - 3.4) / 0.5) + 0.09 * eio((p - 4.3) / 0.45) + 0.13 * eio((p - 5.0) / 0.4);
+    var pC = Math.min(1, pB * 1.08 + surge + 0.012 * Math.sin(p * 5));
+    if (p > 5.4) pC = 1;
+    // camera: push in on the winner after the line
+    var kz = eio((p - 6.0) / 1.2), z = lerp(1, 2.6, kz), fx = lerp(50, x1, kz), fy = lerp(50, yT, kz), sx = lerp(50, 27, kz), sy = lerp(50, 50, kz);
+    function SX(x) { return F.X(sx + (x - fx) * z); } function SY(y) { return F.Y(sy + (y - fy) * z); }
+    var gl = g * (1 - 0.65 * kz);                                                   // the course recedes as we push in
+    // lanes, distance ticks, finish line
+    [yT, yB].forEach(function (y) { line(ctx, [[SX(x0), SY(y)], [SX(x1), SY(y)]], DG, gl * 0.95, 1); });
+    ctx.globalAlpha = gl * 0.8; ctx.strokeStyle = DG; ctx.lineWidth = 1; ctx.beginPath();
+    for (var i = 0; i <= 16; i++) { var xx = SX(lerp(x0, x1, i / 16)); [yT, yB].forEach(function (y) { ctx.moveTo(xx, SY(y) - 3); ctx.lineTo(xx, SY(y) + 3); }); } ctx.stroke(); ctx.globalAlpha = 1;
+    line(ctx, [[SX(x1), SY(yT - 8)], [SX(x1), SY(yB + 8)]], GM, gl, 1.2);
+    K.label(ctx, 'SAME OUTCOME', SX(x1), SY(yB + 12), DIM, gl, fs * 0.85, 'center');
+    K.label(ctx, 'v15 · CANDIDATE', SX(x0), SY(yT - 6), GREEN, gl, fs * 0.85, 'left');
+    K.label(ctx, 'v14 · BASELINE', SX(x0), SY(yB - 6), DIM, gl, fs * 0.85, 'left');
+    // trails behind each agent
+    line(ctx, [[SX(x0), SY(yT)], [SX(lerp(x0, x1, pC)), SY(yT)]], GREEN, g * 0.9, 2);
+    line(ctx, [[SX(x0), SY(yB)], [SX(lerp(x0, x1, pB)), SY(yB)]], GL, gl * 0.8, 2);
+    // the lead, measured while they race
+    var lead = Math.round((pC - pB) * 100);
+    if (p > 2.2 && p < 6.2) K.label(ctx, 'LEAD +' + Math.max(0, lead) + '%', SX(lerp(x0, x1, pC)), SY(yT + 8), GREEN, g * cl((p - 2.2) / 0.4) * (1 - cl((p - 5.8) / 0.4)), fs * 0.8, 'center');
+    // the agents
+    K.agent(ctx, SX(lerp(x0, x1, pB)), SY(yB), rr * u * z, gl, { seed: 21 });
+    var won = eoc((p - 5.5) / 0.4);
+    K.agent(ctx, SX(lerp(x0, x1, pC)), SY(yT), rr * u * z, g, { seed: 22, hot: 1, col: GREEN, glow: 0.35 * won * (1 - kz) });
+    // the check, then the data that won it
+    var ck = g * eoc((p - 7.0) / 0.35), ax = SX(x1), ay = SY(yT), cr = rr * u * z * 0.55;
+    if (ck > 0.01) { ctx.globalAlpha = ck; ctx.strokeStyle = GREEN; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ax + rr * u * z * 1.25, ay - rr * u * z * 1.05, cr, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
+      tick(ctx, ax + rr * u * z * 1.25, ay - rr * u * z * 1.05, cr * 1.1, GREEN, ck, 2); }
+    var gp = g * eoc((p - 7.2) / 0.5);
+    if (gp > 0.01) {
+      var px = F.X(50), py = F.Y(33), pw = 44 * u, ph = 38 * u, hb = K.panel(ctx, px, py, pw, ph, gp, 'v15 · WINNER');
+      var rows = [['OUTCOME', 'SAME', 'SAME'], ['STEPS', '9', '5'], ['COST / TASK', '$0.006', '$0.003'], ['LATENCY', '2.1s', '1.2s'], ['POLICY', 'IN LIMITS', 'IN LIMITS']];
+      var lh = (ph - hb - 4 * u) / rows.length;
+      K.label(ctx, 'v14', px + pw * 0.62, py + hb + lh * 0.55, DIM, gp, fs * 0.8, 'right');
+      K.label(ctx, 'v15', px + pw - 2 * u, py + hb + lh * 0.55, GREEN, gp, fs * 0.8, 'right');
+      rows.forEach(function (rw, i) {
+        var y = py + hb + lh * (i + 1.35), a = g * eoc((p - 7.5 - i * 0.22) / 0.35);
+        K.label(ctx, rw[0], px + 2 * u, y, DIM, a, fs * 0.85, 'left');
+        K.label(ctx, rw[1], px + pw * 0.62, y, GL, a, fs * 0.9, 'right');
+        K.label(ctx, rw[2], px + pw - 2 * u, y, GREEN, a, fs * 0.95, 'right');
+      });
+    }
+    K.label(ctx, 'SAME OUTCOME · FEWER STEPS · LOWER COST', F.X(50), F.Y(86), GREEN, g * eoc((p - 8.6) / 0.5), fs * 0.95, 'center');
+  };
+})();
+
+/* spiral designs: ALT_V3['spiral-a'|'spiral-b'|'spiral-c'] */
+/* Beat 4 "Always improving", concept UPWARD SPIRAL (2026-12-07): a change goes live, is evaluated on new work, the result
+   shapes the next experiment, and each turn steps the agent up a version.
+   spiral-a Rising helix: a tilted helix scrolls down while the agent orbits it; climbed coils are green, versions tick on a rail.
+   spiral-b Widening spiral: top-down spiral that keeps opening outward; each wider loop carries more green agents, counter climbs.
+   spiral-c Stepped levels: square loops stacked as a staircase; each closed loop turns green and the agent climbs a riser. */
+(function () {
+  var K = window.ALTKIT;
+  var G3 = '#3A3D3A', G5 = '#535855', G6 = '#6E6B66';
+  function ln(ctx, pts, col, a, w) { if (a < 0.01) return; ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = w || 1; ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke(); ctx.globalAlpha = 1; }
+  function sq(ctx, x, y, s, col, a, fill) { if (a < 0.01) return; ctx.globalAlpha = a; if (fill) { ctx.fillStyle = col; ctx.fillRect(x - s / 2, y - s / 2, s, s); }
+    else { ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.strokeRect(x - s / 2 + 0.5, y - s / 2 + 0.5, s - 1, s - 1); } ctx.globalAlpha = 1; }
+  function tick(ctx, x, y, r, a) { if (a < 0.01) return; ctx.globalAlpha = a; ctx.strokeStyle = K.GREEN; ctx.lineWidth = 1.8; ctx.lineCap = 'square';
+    ctx.beginPath(); ctx.moveTo(x - r * 0.5, y); ctx.lineTo(x - r * 0.12, y + r * 0.4); ctx.lineTo(x + r * 0.55, y - r * 0.4); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; }
+  function fsz(m, k) { return Math.max(7.5, m * 0.0172 * (k || 1)); }
+  function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+
+  /* ---------- spiral-a · Rising helix ---------- */
+  ALT_V3['spiral-a'] = function (ctx, tt, al) {
+    if (al < 0.01) return;
+    var W = K.A.w, H = K.A.h, m = Math.min(W, H), fs = fsz(m), g = al * K.eoc(tt / 0.9);
+    var T = 4.4, cx = W / 2 + 0.04 * m, R = 0.27 * m, ry = 0.085 * m, pitch = 0.2 * m, th0 = 0, baseY = H / 2 + 0.03 * m;
+    var n = Math.floor(tt / T), p3 = (tt / T - n) * 3, k = Math.min(2, Math.floor(p3)), f = (k + K.eio((p3 - k - 0.55) / 0.45)) / 3, L = n + f, c = tt / T;
+    function pt(s) { var th = th0 + 2 * Math.PI * s; return [cx + R * Math.sin(th), baseY - (s - c) * pitch + ry * Math.cos(th), Math.cos(th)]; }
+    function la(s) { var d = s - c; return K.cl(1 - (d - 1.25) / 0.5) * K.cl(1 - (-d - 1.7) / 0.5); }
+    // the helix: back half, then front; climbed coils green, coils ahead grey
+    function coil(front) {
+      var s0 = Math.floor((c - 2.4) * 120) / 120;
+      for (var s = s0; s < c + 1.9; s += 1 / 120) {
+        var a = pt(s), b = pt(s + 1 / 120); if ((a[2] + b[2] > 0) !== front) continue;
+        var up = s + 1 / 240 < L, A0 = la(s) * g; if (A0 < 0.01) continue;
+        ln(ctx, [a, b], up ? K.GREEN : (front ? G6 : G3), A0 * (up ? (front ? 0.75 : 0.3) : 0.95), front ? 1.5 : 1);
+      }
+    }
+    // version rail on the left: a dimension line with a tick per level
+    var rx = cx - R - 0.1 * m, rTop = baseY - 1.35 * pitch, rBot = baseY + 1.75 * pitch;
+    ln(ctx, [[rx, rTop], [rx, rBot]], G5, g * 0.8, 1);
+    for (var j = n - 3; j <= n + 3; j++) {
+      var y = baseY - (j - c) * pitch; if (y < rTop - 1 || y > rBot + 1) continue;
+      var A1 = g * K.cl((y - rTop) / 30) * K.cl((rBot - y) / 30), done = j < n, cur = j === n;
+      ln(ctx, [[rx - 5, y], [rx + 5, y]], done ? K.GREEN : cur ? K.TXT : G6, A1, 1.2);
+      K.label(ctx, 'v' + (15 + j), rx - 9, y, done ? K.GREEN : cur ? '#EDEDEA' : K.DIM, A1, fs, 'right');
+    }
+    // the agent's height on the rail: a pointer that climbs from one version tick to the next each turn
+    var py = baseY - (L - c) * pitch;
+    ln(ctx, [[rx, baseY - (n - c) * pitch], [rx, py]], K.TXT, g * 0.9, 1.6);
+    ctx.globalAlpha = g; ctx.fillStyle = '#EDEDEA'; ctx.beginPath(); ctx.moveTo(rx + 3, py); ctx.lineTo(rx + 10, py - 4); ctx.lineTo(rx + 10, py + 4); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    coil(false);
+    var ap = pt(L), r = 0.052 * m, hot = k === 0 ? 1 - K.eio(p3 / 0.25) : k === 1 ? K.eio((p3 - 1.38) / 0.12) : 1;
+    if (tt < T * 0.1) hot = 0;
+    var tag = 'AGENT v' + (15 + n + (k === 2 && f > 0.98 ? 0 : 0));
+    function drawAgent() {
+      K.agent(ctx, ap[0], ap[1] - r * 0.55, r, g, { seed: 41, hot: hot, col: K.GREEN });
+      K.label(ctx, tag, ap[0], ap[1] + r * 0.75, hot > 0.5 ? K.GREEN : '#EDEDEA', g, fs);
+    }
+    if (ap[2] <= 0) drawAgent();
+    coil(true);
+    if (ap[2] > 0) drawAgent();
+    // stations on the coils near the agent: LIVE (front), EVALUATED ON NEW WORK (right), NEXT EXPERIMENT (back)
+    var NAMES = [['LIVE'], ['EVALUATED', 'ON NEW WORK'], ['NEXT', 'EXPERIMENT']];
+    for (var jj = n - 1; jj <= n + 2; jj++) for (var kk = 0; kk < 3; kk++) {
+      var s = jj + kk / 3; if (s < L - 0.2 || s > L + 0.72) continue;
+      var aw = K.cl((s - (L - 0.2)) / 0.1) * K.cl((L + 0.72 - s) / 0.12) * la(s) * g, q = pt(s), act = Math.abs(s - L) < 0.02;
+      sq(ctx, q[0], q[1], 6, act ? '#EDEDEA' : G6, aw, true);
+      var col = act ? '#EDEDEA' : K.DIM, nm = NAMES[kk];
+      if (kk === 0) K.label(ctx, nm[0], q[0], q[1] + r * 1.55, col, aw, fs);
+      else if (kk === 1) { K.label(ctx, nm[0], q[0] + r + 12, q[1] - fs * 0.65, col, aw, fs, 'left'); K.label(ctx, nm[1], q[0] + r + 12, q[1] + fs * 0.75, col, aw, fs, 'left'); }
+      else { K.label(ctx, nm[0] + ' ' + nm[1], q[0], q[1] - r * 2.05, col, aw, fs); }
+    }
+    // at EVALUATED: new work items slide into the agent, then a green tick
+    if (k === 1 && tt > 0.2) {
+      var e = p3 - 1, ga = g * K.eoc(e / 0.1) * (1 - K.eio((e - 0.5) / 0.1));
+      for (var w = 0; w < 4; w++) { var ph = K.cl((e - 0.02 - w * 0.05) / 0.2), x = K.lerp(ap[0] + 0.13 * m, ap[0] + r * 0.6, K.eio(ph));
+        sq(ctx, x, ap[1] + r * 0.75 + fs * 1.7, 5, ph >= 1 ? K.GREEN : K.TXT, ga * (ph > 0 ? 1 : 0) * (ph >= 1 ? 0 : 0.9), true); }
+      tick(ctx, ap[0] + r * 1.15, ap[1] - r * 1.25, 8, g * K.eoc((e - 0.3) / 0.08) * (1 - K.eio((e - 0.6) / 0.1)));
+    }
+  };
+
+  /* ---------- spiral-b · Widening spiral ---------- */
+  ALT_V3['spiral-b'] = function (ctx, tt, al) {
+    if (al < 0.01) return;
+    var W = K.A.w, H = K.A.h, m = Math.min(W, H), fs = fsz(m), CY = 12.4, p = ((tt % CY) + CY) % CY;
+    var g = al * K.eoc(p / 0.8) * (1 - K.eio((p - CY + 0.7) / 0.6));
+    var T = 4, Gr = 1.7, b = Math.log(Gr) / (2 * Math.PI), cx = W / 2, cy = H / 2 + 0.03 * m, R0 = 0.33 * m;
+    var thH = -Math.PI / 2 + 2 * Math.PI * p / T, sq1 = Math.sqrt(1 + b * b);
+    function rs(th) { return R0 * Math.exp(b * (th - thH)); }
+    function P(th) { var r = rs(th); return [cx + Math.cos(th) * r, cy + Math.sin(th) * r]; }
+    // station spokes, fixed on screen: LIVE (top), EVALUATED ON NEW WORK (lower right), NEXT EXPERIMENT (lower left)
+    var ST = [[-Math.PI / 2, ['LIVE']], [Math.PI / 6, ['EVALUATED', 'ON NEW WORK']], [5 * Math.PI / 6, ['NEXT', 'EXPERIMENT']]];
+    var hd = ((thH % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    ST.forEach(function (st, i) {
+      var a = st[0], da = ((hd - ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), act = da < 0.75 ? 1 - da / 0.75 : 0;
+      var r0 = R0 * 1.06, r1 = R0 * 1.2, c0 = Math.cos(a), s0 = Math.sin(a);
+      ln(ctx, [[cx + c0 * r0, cy + s0 * r0], [cx + c0 * r1, cy + s0 * r1]], act > 0.05 ? K.TXT : G3, g * (0.8 + 0.2 * act), 1);
+      var lx = cx + c0 * (r1 + 14), ly = cy + s0 * (r1 + 14), col = act > 0.05 ? '#EDEDEA' : K.DIM, A2 = g;
+      if (i === 0) K.label(ctx, st[1][0], lx, ly - 2, col, A2, fs);
+      else { var al2 = i === 1 ? 'left' : 'right', ox = i === 1 ? -18 : 18; K.label(ctx, st[1][0], lx + ox, ly + 4, col, A2, fs, al2); K.label(ctx, st[1][1], lx + ox, ly + 4 + fs * 1.4, col, A2, fs, al2); }
+    });
+    // the spiral line: travelled part (inside the head) and a short grey stretch ahead
+    var pts = []; for (var th = thH - 7 * Math.PI; th <= thH; th += 0.04) if (rs(th) > R0 * 0.17) pts.push(P(th)); pts.push(P(thH));
+    ln(ctx, pts, G5, g * 0.9, 1.2);
+    var ahead = []; for (var th2 = thH; th2 <= thH + 1.4; th2 += 0.04) ahead.push(P(th2)); ln(ctx, ahead, G3, g * 0.9, 1.2);
+    // agents at a constant spacing along the spiral (in the spiral's own units): every loop out holds more of them
+    var ds = 0.08 * m * Math.exp(-b * (thH + Math.PI / 2));   // screen spacing now
+    var sHead = R0 * sq1 / b, N = Math.floor(sHead / ds), nA = Math.floor((sHead * Math.exp(b * 1.4)) / ds), sz = ds * 0.3;
+    for (var i = 1; i <= nA; i++) {
+      var sI = i * ds, thI = thH + Math.log(sI / sHead) / b, r = rs(thI); if (r < R0 * 0.2) continue;
+      var x = cx + Math.cos(thI) * r, y = cy + Math.sin(thI) * r, done = i <= N, ga = g * K.cl((r - R0 * 0.2) / (R0 * 0.08));
+      if (!done) ga *= K.cl(1 - (thI - thH) / 1.4) * 0.9;
+      if (sz > 6.5) K.agent(ctx, x, y, sz, ga, { seed: 200 + i, hot: done ? 1 : 0, col: K.GREEN });
+      else sq(ctx, x, y, Math.max(2, sz * 0.7), done ? K.GREEN : G6, ga * (done ? 0.85 : 0.7), true);
+    }
+    // the head: the change travelling outward, version ticking each loop at LIVE
+    var hp = P(thH), lp = Math.floor(p / T), sinceLive = p - lp * T, hr = 0.05 * m, hhot = sinceLive > T * 0.42 ? 1 : K.eio((sinceLive - T * 0.33) / (T * 0.08));
+    if (p < T * 0.33) hhot = 0;
+    K.agent(ctx, hp[0], hp[1], hr, g, { seed: 9, hot: hhot, col: K.GREEN });
+    K.label(ctx, 'v' + (15 + lp), hp[0], hp[1] - hr - 9, hhot > 0.5 ? K.GREEN : '#EDEDEA', g, fs * 1.15);
+    // counter, top left
+    var nImp = Math.round(N * 105 / 10) * 10;
+    K.label(ctx, 'AGENTS IMPROVED', W * 0.04, H * 0.06, K.DIM, g, fs, 'left');
+    K.label(ctx, fmt(nImp), W * 0.04, H * 0.06 + fs * 2, nImp >= 10000 ? K.GREEN : '#EDEDEA', g, fs * 1.6, 'left');
+  };
+
+  /* ---------- spiral-c · Stepped levels ---------- */
+  ALT_V3['spiral-c'] = function (ctx, tt, al) {
+    if (al < 0.01) return;
+    var W = K.A.w, H = K.A.h, m = Math.min(W, H), fs = fsz(m), g = al * K.eoc(tt / 0.9);
+    var T = 4.5, a = 0.12 * m, bh = a * 0.577, sx = 0.14 * m, sy = 0.165 * m;
+    var n = Math.floor(tt / T), q = tt - n * T, cam = n + K.eio((q - 3.85) / 0.65);
+    function C(j) { var d = j - cam; return [W / 2 - 0.07 * m + d * sx, H / 2 + 0.04 * m - d * sy]; }
+    function cor(j) { var c = C(j); return { r: [c[0] + a, c[1]], t: [c[0], c[1] - bh], l: [c[0] - a, c[1]], b: [c[0], c[1] + bh] }; }
+    function la(j) { var d = j - cam; return K.cl(1 - (d - 1.7) / 0.6) * K.cl(1 - (-d - 2.4) / 0.6); }
+    // agent timeline on level n: r (LIVE) -> t (EVALUATED) -> l (NEXT) -> b -> r (loop closes) -> riser to level n+1
+    var KF = [[0, 'r'], [0.6, 'r'], [1.2, 't'], [2.1, 't'], [2.6, 'l'], [3.1, 'l'], [3.5, 'b'], [3.85, 'r'], [4.5, 'R']];
+    var cn = cor(n), cn1 = cor(n + 1), PT = { r: cn.r, t: cn.t, l: cn.l, b: cn.b, R: cn1.r }, ap = cn.r, seg = 0, sf = 0;
+    for (var i = 0; i < KF.length - 1; i++) if (q >= KF[i][0] && q < KF[i + 1][0]) { seg = i; sf = K.eio((q - KF[i][0]) / (KF[i + 1][0] - KF[i][0])); var A0 = PT[KF[i][1]], B0 = PT[KF[i + 1][1]]; ap = [K.lerp(A0[0], B0[0], sf), K.lerp(A0[1], B0[1], sf)]; }
+    var closed = q >= 3.85;
+    // levels and risers
+    for (var j = n - 4; j <= n + 3; j++) {
+      var A1 = la(j) * g; if (A1 < 0.01) continue; var c = cor(j), done = j < n || (j === n && closed), fut = j > n;
+      var loop = [c.r, c.t, c.l, c.b, c.r];
+      ln(ctx, loop, done ? K.GREEN : fut ? G3 : G5, A1 * (done ? (j === n ? K.eio((q - 3.85) / 0.25) * 0.85 : 0.6) : 0.95), done ? 1.4 : 1.2);
+      if (j === n && !closed) {   // the part of the loop already travelled, traced in light grey
+        var trace = [c.r], order = ['t', 'l', 'b', 'r'], tms = [1.2, 2.6, 3.5, 3.85];
+        for (var o = 0; o < 4; o++) { if (q >= tms[o]) trace.push(c[order[o]]); else { trace.push(ap); break; } }
+        if (q > 0.6) ln(ctx, trace, K.TXT, A1 * 0.9, 1.4);
+      }
+      if (j === n && closed) ln(ctx, loop, G5, A1 * (1 - K.eio((q - 3.85) / 0.25)), 1.2);
+      var cu = cor(j + 1), rA = la(j + 1) * g, rdone = j < n, rcur = j === n && q > 3.85;
+      ln(ctx, [c.r, cu.r], rdone ? K.GREEN : G3, Math.min(A1, rA) * (rdone ? 0.45 : 0.9), 1);
+      if (rcur) ln(ctx, [c.r, ap], K.TXT, A1 * 0.9, 1.4);
+      if (j !== n) K.label(ctx, 'v' + (15 + j), c.r[0] + 12, c.r[1] + 9, done ? K.GREEN : K.DIM, A1 * (done ? 0.9 : 1), fs, 'left');
+    }
+    // stations on the current level
+    var A2 = la(n) * g * (n > 0 ? K.eoc(q / 0.35) : 1) * (1 - K.eio((q - 4.05) / 0.3)), act = function (lo, hi) { return q >= lo && q < hi; }, cc = cor(n);
+    var hot = q < 0.3 && n > 0 ? 1 - K.eio(q / 0.3) : q < 1.7 ? 0 : K.eio((q - 1.7) / 0.25);
+    if (n === 0 && q < 1.7) hot = 0;
+    K.label(ctx, 'v' + (15 + n) + ' · LIVE', cc.r[0] + 14, cc.r[1] + 9, act(0, 1.2) ? '#EDEDEA' : (closed ? K.GREEN : K.DIM), A2, fs, 'left');
+    K.label(ctx, 'EVALUATED ON NEW WORK', cc.t[0] - 0.05 * m - 14, cc.t[1] - 14, act(0.9, 2.4) ? '#EDEDEA' : K.DIM, A2, fs, 'right');
+    K.label(ctx, 'NEXT EXPERIMENT', cc.l[0] - 12, cc.l[1], act(2.3, 3.3) ? '#EDEDEA' : K.DIM, A2, fs, 'right');
+    [cc.r, cc.t, cc.l].forEach(function (p, i) { var on = [act(0, 1.2), act(0.9, 2.4), act(2.3, 3.3)][i]; sq(ctx, p[0], p[1], 6, on ? '#EDEDEA' : G6, A2, true); });
+    // evaluated on new work: a row of work items fills in as results come back
+    var ew = K.cl((q - 1.0) / 0.2) * (1 - K.eio((q - 2.6) / 0.3));
+    for (var w = 0; w < 6; w++) { var on2 = q > 1.25 + w * 0.12, x = cc.t[0] - 0.05 * m - 14 - (5 - w) * 9 - 3, y = cc.t[1] - 14 - fs * 1.5;
+      sq(ctx, x, y, 6, on2 ? K.GREEN : G5, A2 * ew, on2); }
+    var r = 0.05 * m;
+    K.agent(ctx, ap[0], ap[1] - r * 0.7, r, g, { seed: 23, hot: hot, col: K.GREEN });
+    tick(ctx, ap[0] + r * 1.2, ap[1] - r * 1.6, 8, g * K.eoc((q - 1.95) / 0.12) * (1 - K.eio((q - 2.4) / 0.15)));
+  };
+})();
+
+/* loop designs: ALT_V3['loop-scale'|'loop-green'] */
+/* Beat 4 "Always improving" (2026-12-07, user): start on the same loop as beat 3 (healthy → drift in red → guardrails in grey
+   → improvements in green), then the camera pulls back until that loop is one of many: the whole agent estate, every agent
+   in its own loop, each at its own point in the cycle. Same framing as beat 3 at the start, so the crossfade is continuous. */
+(function () {
+  var K = window.ALTKIT, GREEN = K.GREEN, GL = K.GL, TXT = K.TXT, DIM = K.DIM, OR = K.OR, eio = K.eio, eoc = K.eoc, cl = K.cl, lerp = K.lerp;
+  var DG = '#3A3D3A', G1 = '#535855';
+  function hsh(a, b) { var h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
+  var LP = 8.4;
+  function st(c) {                                  // same timings as beat 3's loop
+    var u = ((c % LP) + LP) % LP, h = 1, drift = 0, help = 0, wire = 0, guard = 0, rec = 0;
+    if (u > 2.4 && u < 3.9) { h = 1 - eio((u - 2.4) / 1.2); drift = u > 2.7 ? 1 : 0; }
+    else if (u >= 3.9 && u < 6.2) h = 0;
+    else if (u >= 6.2 && u < 6.7) h = eoc((u - 6.2) / 0.4);
+    if (u >= 3.9 && u < 7.2) help = u < 4.3 ? eoc((u - 3.9) / 0.4) : u < 6.7 ? 1 : 1 - eio((u - 6.7) / 0.5);
+    if (u >= 4.2 && u < 6.7) wire = eoc((u - 4.2) / 0.35);
+    if (u >= 4.2 && u < 5.3) guard = 1; if (u >= 5.3 && u < 6.7) rec = 1;
+    return { u: u, h: h, drift: drift, help: help, wire: wire, guard: guard, rec: rec };
+  }
+  function agentS(ctx, x, y, r, a, S, seed) {        // green healthy, red while drifting, solid grey while being fixed
+    if (S.h < 0.98) K.agent(ctx, x, y, r, a * (1 - S.h), S.drift ? { seed: seed, hot: 1, col: OR } : { seed: seed });
+    if (S.h > 0.02) K.agent(ctx, x, y, r, a * S.h, { seed: seed, hot: 1, col: GREEN });
+  }
+  ALT_V3['loop-scale'] = function (ctx, tt, al) {
+    if (al < 0.01) return; var W = K.A.w, H = K.A.h, m = Math.min(W, H), edge = 0.07 * m;
+    var k = eio((tt - 2.6) / 7.0), z = Math.exp(lerp(0, Math.log(0.13), k));          // hold on one loop, then pull back
+    var ox = lerp(W / 2 - 0.12 * m, W / 2, k), oy = lerp(H / 2 + 0.02 * m, H / 2, k), U = m * z, SPX = 0.62 * U, SPY = 0.56 * U;
+    var nx = Math.ceil(W / SPX / 2) + 1, ny = Math.ceil(H / SPY / 2) + 1, count = 0, zoomed = 1 - cl((k - 0.05) / 0.25);
+    for (var gy = -ny; gy <= ny; gy++) for (var gx = -nx; gx <= nx; gx++) {
+      var x = ox + (gx + (gy & 1 ? 0.5 : 0)) * SPX, y = oy + gy * SPY, RR = 0.21 * U, r = 0.105 * U;
+      if (x < -RR || x > W + RR || y < -RR || y > H + RR) continue;
+      var fe = cl(Math.min(x, W - x, y, H - y) / edge), center = gx === 0 && gy === 0;
+      if (fe <= 0 && !center) continue; count++;
+      var a = al * (center ? 1 : fe * cl((k - 0.02) / 0.12)), S = st(tt + (center ? 0 : hsh(gx + 50, gy + 50) * LP));
+      // ring + ticks (ticks only up close) + tracker
+      ctx.globalAlpha = a * 0.9; ctx.strokeStyle = G1; ctx.lineWidth = Math.max(0.6, Math.min(1.2, U * 0.004)); ctx.beginPath(); ctx.arc(x, y, RR, 0, 6.283); ctx.stroke();
+      if (RR > 60) { ctx.strokeStyle = DG; ctx.lineWidth = 1; ctx.beginPath(); for (var q = 0; q < 48; q++) { var aq = q / 48 * 6.283, l = q % 4 ? 5 : 10; ctx.moveTo(x + Math.cos(aq) * (RR + 4), y + Math.sin(aq) * (RR + 4)); ctx.lineTo(x + Math.cos(aq) * (RR + 4 + l), y + Math.sin(aq) * (RR + 4 + l)); } ctx.stroke(); }
+      if (RR > 5) { var ma = -Math.PI / 2 + ((tt + hsh(gx, gy) * 9) * 0.9) % 6.283; ctx.globalAlpha = a * 0.9; ctx.strokeStyle = S.h > 0.5 ? GREEN : GL; ctx.lineWidth = Math.max(1, U * 0.007); ctx.beginPath(); ctx.arc(x, y, RR, ma - 0.5, ma); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      // the small agents: grey wires = guardrails, green = improvements
+      if (S.help > 0.01) for (var j = 0; j < 3; j++) {
+        var ha = -Math.PI / 2 + (j - 1) * 0.75, hx = x + Math.cos(ha) * RR, hy = y + Math.sin(ha) * RR;
+        if (S.wire > 0 && RR > 8) K.track(ctx, [[hx - Math.cos(ha) * 0.035 * U * 1.3, hy - Math.sin(ha) * 0.035 * U * 1.3], [x + Math.cos(ha) * r * 1.25, y + Math.sin(ha) * r * 1.25]], S.wire, a * S.help, S.rec ? GREEN : GL);
+        K.agent(ctx, hx, hy, Math.max(1, 0.035 * U), a * S.help, { seed: 40 + j + gx * 3 + gy, hot: S.rec ? 1 : 0, col: GREEN });
+      }
+      agentS(ctx, x, y, Math.max(1.2, r), a, S, gx * 13 + gy * 7 + 12);
+      // up close, the centre loop still says what it is doing
+      if (center && zoomed > 0.01) {
+        var fs = Math.max(8, m * 0.019), ly = y + RR + 0.075 * m;
+        if (S.drift) K.label(ctx, 'DRIFT DETECTED', x, ly, OR, al * zoomed * (Math.sin(K.A.t * 9) > -0.2 ? 1 : 0.35), fs * 1.15, 'center');
+        else if (S.guard) K.label(ctx, 'APPLYING GUARDRAILS', x, ly, TXT, al * zoomed, fs * 1.15, 'center');
+        else if (S.rec) K.label(ctx, 'APPLYING IMPROVEMENTS', x, ly, GREEN, al * zoomed, fs * 1.15, 'center');
+        else K.label(ctx, 'HEALTHY', x, ly, DIM, al * zoomed, fs, 'center');
+      }
+    }
+    var gl = al * eoc((tt - 6.5) / 0.8), fs2 = Math.max(8, m * 0.019);
+    if (gl > 0.01) { var bw = 0.66 * m, bh = 0.07 * m, bx = W / 2 - bw / 2, by = H - bh - 0.035 * m, hb = K.panel(ctx, bx, by, bw, bh, gl, 'ANDROMEDA · AGENT ESTATE');
+      K.label(ctx, 'EVERY AGENT IN ITS OWN LOOP · ' + count + ' IN VIEW', W / 2, by + hb + (bh - hb) / 2, TXT, gl, fs2 * 0.9, 'center'); }
+  };
+
+  /* (2026-12-07, user) loop-green: no small models, no red. Each agent sits in its loop, grey, and turns green once it is
+     improved, then stays green. Starts on one loop, pulls back to the estate, and slowly but surely every agent goes green. */
+  ALT_V3['loop-green'] = function (ctx, tt, al) {
+    if (al < 0.01) return; var W = K.A.w, H = K.A.h, m = Math.min(W, H), edge = 0.07 * m;
+    var k = eio((tt - 2.6) / 7.0), z = Math.exp(lerp(0, Math.log(0.13), k));
+    var ox = lerp(W / 2 - 0.12 * m, W / 2, k), oy = lerp(H / 2 + 0.02 * m, H / 2, k), U = m * z, SPX = 0.62 * U, SPY = 0.56 * U;
+    var nx = Math.ceil(W / SPX / 2) + 1, ny = Math.ceil(H / SPY / 2) + 1, count = 0, green = 0, zoomed = 1 - cl((k - 0.05) / 0.25);
+    for (var gy = -ny; gy <= ny; gy++) for (var gx = -nx; gx <= nx; gx++) {
+      var x = ox + (gx + (gy & 1 ? 0.5 : 0)) * SPX, y = oy + gy * SPY, RR = 0.21 * U, r = 0.105 * U;
+      if (x < -RR || x > W + RR || y < -RR || y > H + RR) continue;
+      var fe = cl(Math.min(x, W - x, y, H - y) / edge), center = gx === 0 && gy === 0;
+      if (fe <= 0 && !center) continue; count++;
+      var a = al * (center ? 1 : fe * cl((k - 0.02) / 0.12));
+      // when this agent is improved: the centre one first, then the rest spread out over ~10s, each at its own moment
+      var d = Math.hypot(gx, gy), tg = center ? 1.6 : 3.4 + d * 0.9 + hsh(gx + 70, gy + 30) * 5.5, h = eoc((tt - tg) / 0.6);
+      if (h > 0.5) green++;
+      ctx.globalAlpha = a * 0.9; ctx.strokeStyle = G1; ctx.lineWidth = Math.max(0.6, Math.min(1.2, U * 0.004)); ctx.beginPath(); ctx.arc(x, y, RR, 0, 6.283); ctx.stroke();
+      if (RR > 60) { ctx.strokeStyle = DG; ctx.lineWidth = 1; ctx.beginPath(); for (var q = 0; q < 48; q++) { var aq = q / 48 * 6.283, l = q % 4 ? 5 : 10; ctx.moveTo(x + Math.cos(aq) * (RR + 4), y + Math.sin(aq) * (RR + 4)); ctx.lineTo(x + Math.cos(aq) * (RR + 4 + l), y + Math.sin(aq) * (RR + 4 + l)); } ctx.stroke(); }
+      if (RR > 5) { var ma = -Math.PI / 2 + ((tt + hsh(gx, gy) * 9) * 0.9) % 6.283; ctx.globalAlpha = a * 0.9; ctx.strokeStyle = h > 0.5 ? GREEN : GL; ctx.lineWidth = Math.max(1, U * 0.007); ctx.beginPath(); ctx.arc(x, y, RR, ma - 0.5, ma); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+      var seed = gx * 13 + gy * 7 + 12, rr = Math.max(1.2, r);
+      if (h < 0.98) K.agent(ctx, x, y, rr, a * (1 - h), { seed: seed });
+      if (h > 0.02) K.agent(ctx, x, y, rr, a * h, { seed: seed, hot: 1, col: GREEN, glow: 0.5 * (1 - cl((tt - tg - 0.6) / 0.6)) * h });
+      if (center && zoomed > 0.01) {
+        var fs = Math.max(8, m * 0.019), ly = y + RR + 0.075 * m;
+        K.label(ctx, h > 0.5 ? 'IMPROVED · v16' : 'EVALUATING ON NEW WORK', x, ly, h > 0.5 ? GREEN : DIM, al * zoomed, fs * (h > 0.5 ? 1.1 : 1), 'center');
+      }
+    }
+    var gl = al * eoc((tt - 6.0) / 0.8), fs2 = Math.max(8, m * 0.019);
+    if (gl > 0.01) { var bw = 0.6 * m, bh = 0.07 * m, bx = W / 2 - bw / 2, by = H - bh - 0.035 * m, hb = K.panel(ctx, bx, by, bw, bh, gl, 'ANDROMEDA · AGENT ESTATE');
+      K.label(ctx, green + ' OF ' + count + ' IMPROVED', W / 2, by + hb + (bh - hb) / 2, green === count ? GREEN : TXT, gl, fs2 * 0.95, 'center'); }
+  };
+})();
+
 /* Andromeda product page, staging controller (2026-12-07).
    Drives the product page v2 animation from the Webflow page's own scrollytelling (Helix layout):
      #pin .sec (4 steps: intro, 01, 02, 03) on desktop; .gwrap #sth/#st0/#st1/#st2 on mobile.
