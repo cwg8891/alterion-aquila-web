@@ -1,4 +1,4 @@
-/* Andromeda product page animation, andromeda-v3. Built by review/andromeda/staging/build.py */
+/* Andromeda product page animation, andromeda-v4. Built by review/andromeda/staging/build.py */
 window.SHOTS = window.SHOTS || {};
 /* Shared engine for the /goswipe camera round (2026-12-03), from review/andromeda/anim/andromeda-hero-d.js.
    Every design is only a camera path: window.SHOTS[id] = function (t, S) -> {pos, tgt, roll, f, far, up?}.
@@ -1824,7 +1824,20 @@ window.ANDRO_BEATS = window.ANDRO;
   var lb = document.createElement('div'); lb.className = 'andro-layer'; lb.style.opacity = '0';
   sq.appendChild(la); sq.appendChild(lb);
 
-  var cur = -1, mounted = false, host = null;
+  var cur = -1, mounted = false, host = null, slots = ['sth', 'st0', 'st1', 'st2'];
+  // (2026-12-08) phone slots, as in the prototype: the graphic runs full width and each slot crops the empty
+  // band above/below its beat. [top, bottom] shares of the square for hero, 01 ledger, 02 route map, 03 helix.
+  var CROP = [[0, 0.15], [0.35, 0], [0, 0.04], [0.067, 0]];
+  function fullH(i, w) { return i === 0 ? Math.min(w * 0.95, 420) : Math.min(w, 440); }
+  function sizeSlots() {                            // every slot gets its height up front, so nothing jumps while scrolling
+    slots.forEach(function (id, i) { var g = document.getElementById(id); if (!g) return; var f = fullH(i, g.clientWidth), c = CROP[i];
+      g.style.height = Math.round(f * (1 - c[0] - c[1])) + 'px'; g.style.overflow = 'hidden'; g.style.aspectRatio = 'auto'; });
+  }
+  function cropBox() {                              // place the square inside the current slot: full width, shifted up by its top crop
+    var i = host ? slots.indexOf(host.id) : -1;
+    if (i < 0) { box.style.top = box.style.height = box.style.bottom = box.style.padding = ''; return; }
+    var f = fullH(i, host.clientWidth); box.style.padding = '0'; box.style.bottom = 'auto'; box.style.top = Math.round(-f * CROP[i][0]) + 'px'; box.style.height = Math.round(f) + 'px';
+  }
   function fit() {                                   // keep the graphic square, as large as its box allows
     if (!host) return; var r = box.getBoundingClientRect(), cs = getComputedStyle(box);
     var w = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
@@ -1833,7 +1846,7 @@ window.ANDRO_BEATS = window.ANDRO;
   function place(el) {                              // move the graphic into a slot (desktop stage or a mobile .gwrap)
     if (!el || host === el) return;
     [].forEach.call(el.querySelectorAll('.anim-ph'), function (p) { p.style.display = 'none'; });
-    el.appendChild(box); host = el; fit();
+    el.appendChild(box); host = el; cropBox(); fit();
     if (!mounted) { mounted = true; window.ANDRO_HERO.mount(la, 'rails-up'); window.ANDRO_BEATS.mount(lb); }
     window.dispatchEvent(new Event('resize'));       // engines re-measure on resize
   }
@@ -1844,7 +1857,6 @@ window.ANDRO_BEATS = window.ANDRO;
     if (n === 0 && (replay || prev > 0 || prev < 0)) window.HERO_RESTART = 1;
   }
   function desktop() { var p = document.getElementById('pinner'); return !!(p && p.offsetParent !== null && p.getBoundingClientRect().height > 0); }
-  var slots = ['sth', 'st0', 'st1', 'st2'];
   function mobileTick() {                           // mobile: the graphic follows whichever slot is most in view
     var vh = innerHeight, best = -1, bestV = 0;
     slots.forEach(function (id, i) { var g = document.getElementById(id); if (!g) return; var r = g.getBoundingClientRect();
@@ -1861,10 +1873,10 @@ window.ANDRO_BEATS = window.ANDRO;
     var d = desktop(), r = box.getBoundingClientRect(), key = Math.round(r.width) + 'x' + Math.round(r.height);
     if (host && key !== lastFit) { lastFit = key; fit(); window.dispatchEvent(new Event('resize')); }   // the layout settles after load (js-anim)
     if (d) { if (mode !== 'd') { mode = 'd'; la.style.transition = lb.style.transition = ''; var sw = document.querySelector('#stagewrap .stagewrap') || document.getElementById('stagewrap'); place(sw); setBeat(Math.max(0, cur), true); } }
-    else { mode = 'm'; mobileTick(); }
+    else { if (mode !== 'm') { mode = 'm'; sizeSlots(); } mobileTick(); }
   }
   window.ANDRO_PAGE = { step: function (n) { if (mode === 'd') setBeat(n); } };
   var raf = 0; function queue() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; tick(); }); }
-  function start() { tick(); addEventListener('scroll', queue, { passive: true }); addEventListener('resize', function () { fit(); queue(); }); setTimeout(queue, 300); setTimeout(queue, 1200); }
+  function start() { tick(); addEventListener('scroll', queue, { passive: true }); addEventListener('resize', function () { if (mode === 'm') { sizeSlots(); cropBox(); } fit(); queue(); }); setTimeout(queue, 300); setTimeout(queue, 1200); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
