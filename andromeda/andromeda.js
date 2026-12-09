@@ -1,4 +1,4 @@
-/* Andromeda product page animation, andromeda-v2. Built by review/andromeda/staging/build.py */
+/* Andromeda product page animation, andromeda-v3. Built by review/andromeda/staging/build.py */
 window.SHOTS = window.SHOTS || {};
 /* Shared engine for the /goswipe camera round (2026-12-03), from review/andromeda/anim/andromeda-hero-d.js.
    Every design is only a camera path: window.SHOTS[id] = function (t, S) -> {pos, tgt, roll, f, far, up?}.
@@ -1850,13 +1850,17 @@ window.ANDRO_BEATS = window.ANDRO;
     slots.forEach(function (id, i) { var g = document.getElementById(id); if (!g) return; var r = g.getBoundingClientRect();
       var v = Math.max(0, Math.min(r.bottom, vh) - Math.max(r.top, 0)) / Math.max(1, r.height); if (v > bestV) { bestV = v; best = i; } });
     if (best < 0 || bestV < 0.35) return;
-    var g = document.getElementById(slots[best]); if (host !== g) { place(g); setBeat(best, true); } else setBeat(best);
+    var g = document.getElementById(slots[best]);
+    // (2026-12-08) a new slot starts on its own beat at once: no layer fade and no engine crossfade,
+    // so the tail of the previous beat never shows in the next slot
+    if (host !== g) { place(g); la.style.transition = lb.style.transition = 'none'; setBeat(best, true); if (best > 0 && window.ANDRO_BEATS.snap) window.ANDRO_BEATS.snap(); }
+    else setBeat(best);
   }
   var mode = '', lastFit = '';
   function tick() {
     var d = desktop(), r = box.getBoundingClientRect(), key = Math.round(r.width) + 'x' + Math.round(r.height);
     if (host && key !== lastFit) { lastFit = key; fit(); window.dispatchEvent(new Event('resize')); }   // the layout settles after load (js-anim)
-    if (d) { if (mode !== 'd') { mode = 'd'; var sw = document.querySelector('#stagewrap .stagewrap') || document.getElementById('stagewrap'); place(sw); setBeat(Math.max(0, cur), true); } }
+    if (d) { if (mode !== 'd') { mode = 'd'; la.style.transition = lb.style.transition = ''; var sw = document.querySelector('#stagewrap .stagewrap') || document.getElementById('stagewrap'); place(sw); setBeat(Math.max(0, cur), true); } }
     else { mode = 'm'; mobileTick(); }
   }
   window.ANDRO_PAGE = { step: function (n) { if (mode === 'd') setBeat(n); } };
