@@ -1140,7 +1140,7 @@ html.po-zoom .po-pchips_wrap { display: block; margin-top: var(--_layout---space
 .po-fab button[aria-pressed="true"] { background: var(--_color---warm--500); color: var(--_color---neutral--white); }
 .po-fab button:focus-visible { outline: 1px solid var(--_color---warm--500); outline-offset: 2px; }
 .po-nvd_num { font-weight: 500 !important; } /* 2026-11-09: at weight 200 the 11px numbers read darker than the Warm 500 bar beside them */
-.button_bg:not(.w-variant-052759b4-b398-e98d-c28c-099b380d4426):not(.secondary) { background-color: var(--_color---warm--500) !important; } /* 2026-11-09: no Warm 700 on the page; primary buttons fill Warm 500 */
+/* platform-v3: primary buttons keep the live Warm/700 fill */ /* 2026-11-09: no Warm 700 on the page; primary buttons fill Warm 500 */
 /* 2026-11-09: primary buttons have no hover state (fill stays Warm 500) */
 .po-dep_rule { position: relative; z-index: 2; } /* 2026-11-09: the full-width rules paint over the cards above them (the Deployment grid is positioned with a dark fill and hid its rule) */
 main .tag-component-wrap { border-color: var(--_color---warm--500) !important; } /* 2026-11-09: no Warm 700 on the page */
@@ -2342,3 +2342,115 @@ html:not(.po-mob) body .po-solx .po-solx_ex { border-bottom-width: 0 !important;
 html:not(.po-mob) body .po-solx { overflow-x: clip; }
 html:not(.po-mob) body .po-solx .po-solx_ex { position: relative; border-top-width: 0 !important; }
 html:not(.po-mob) body .po-solx .po-solx_ex::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 1px; background-color: var(--border-grid); transform: translateX(-50%); pointer-events: none; z-index: 1; }
+
+/* ===== platform-v3 add-ons (2026-12-10) ===== */
+/* platform-v3 (2026-12-02, staging feedback): calmer left column for the agentic stack (see calm-panel.js) */
+html:not(.po-mob):not(.po-calm-off) .po-calm-src { position: absolute !important; left: -9999px !important; top: 0 !important; width: 1px !important; height: 1px !important; overflow: hidden !important; visibility: hidden !important; }
+.po-calm { display: flex; flex-direction: column; row-gap: var(--_layout---custom-space--l); max-width: 30rem; padding-top: var(--_layout---spacer--main); }
+.po-calm_group { display: flex; flex-direction: column; row-gap: var(--_layout---spacer--sm); }
+.po-calm_label { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 13px; line-height: 1; letter-spacing: .1em; text-transform: uppercase; color: var(--_color---warm--500); }
+.po-calm_tabs { display: flex; flex-wrap: wrap; gap: 10px; }
+.po-calm_tab { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; column-gap: 10px; padding: 10px 16px; border: 1px solid var(--border-grid); font-family: inherit; font-size: var(--_typography---paragraph-lg--font-size); line-height: 1.2; font-weight: 300; color: var(--_color---neutral--white); transition: border-color .2s ease, background-color .2s ease; }
+.po-calm_tab:hover { border-color: var(--_color---neutral--500, #5a5f5a); }
+.po-calm_tab[aria-pressed="true"] { border-color: var(--_color---warm--500); background-color: rgba(210, 74, 47, .08); }
+.po-calm_tab:focus-visible { outline: 1px solid var(--_color---warm--500); outline-offset: 2px; }
+.po-calm_tab.is-prod { padding-left: 12px; }
+.po-calm_mark { display: inline-flex; width: 24px; height: 24px; flex: none; }
+.po-calm_mark svg { display: block; width: 100%; height: 100%; }
+.po-calm_detail { border-bottom: 1px solid var(--border-grid); padding-bottom: var(--_layout---custom-space--l); } /* top of the panel; height follows its content */
+.po-calm_card { display: flex; flex-direction: column; align-items: flex-start; row-gap: var(--_layout---spacer--sm); opacity: 0; transform: translateY(6px); transition: opacity .3s ease, transform .3s ease; }
+.po-calm_card.is-in { opacity: 1; transform: none; }
+.po-calm_kicker { margin: 0; font-family: "IBM Plex Mono", monospace; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--_color---warm--500); }
+.po-calm_title { margin: 0; font-size: var(--_typography---h3--font-size); line-height: 1.2; font-weight: 300; color: var(--_color---neutral--white); }
+.po-calm_body { margin: 0; max-width: 34ch; font-size: var(--_typography---paragraph-lg--font-size); line-height: var(--_typography---paragraph-lg--line-height); font-weight: 200; color: var(--_color---neutral--white); }
+.po-calm_by { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--_layout---spacer--xs) 0 0; font-size: 13px; color: var(--_color---neutral--white); }
+.po-calm_by span { font-family: "IBM Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; margin-right: 4px; }
+.po-calm_by b { font-weight: 400; font-family: "IBM Plex Mono", monospace; letter-spacing: .08em; padding: 6px 12px; border: 1px solid var(--_color---warm--900, #5a2216); color: var(--_color---warm--500); }
+.po-calm_btn { margin-top: var(--_layout---spacer--xs); }
+@media (prefers-reduced-motion: reduce) { .po-calm_card { transition: none; transform: none; } }
+html.po-mob .po-calm { display: none; }
+html.po-calm-off .po-calm { display: none; }
+/* review toggle (prototype only, not for Webflow): New panel / Original */
+.po-calmfab { position: fixed; z-index: 70; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; background: #0C0D0C; border: 1px solid var(--border-grid); box-shadow: 0 8px 24px rgba(0,0,0,.5); font: 500 11px/1 "IBM Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: .08em; text-transform: uppercase; }
+.po-calmfab span { padding: 0 8px 0 6px; color: #8E8B86; }
+.po-calmfab button { all: unset; box-sizing: border-box; cursor: pointer; padding: 9px 14px; color: #AAAEB0; }
+.po-calmfab button:hover { color: #fff; }
+.po-calmfab button[aria-pressed="true"] { background: var(--_color---warm--500); color: #fff; }
+.po-calmfab button:focus-visible { outline: 1px solid #fff; outline-offset: -2px; }
+html.po-mob .po-calmfab { display: none; }
+
+/* ===== layout variants (2026-12-02 review): data-l = a (tabs, default) | b (lists) | c (switch) | d (index) ===== */
+/* B · two lists: plain large links in two columns, no boxes */
+.po-calm[data-l="b"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--_layout---custom-space--l); }
+.po-calm[data-l="b"] .po-calm_detail { grid-column: 1 / -1; }
+.po-calm[data-l="b"] .po-calm_tabs { flex-direction: column; flex-wrap: nowrap; gap: 0; }
+.po-calm[data-l="b"] .po-calm_tab { border: 0; padding: 8px 0; font-size: 1.25rem; background: none; opacity: .72; transition: opacity .2s ease, color .2s ease, padding .2s ease, box-shadow .2s ease; }
+.po-calm[data-l="b"] .po-calm_tab:hover { opacity: 1; }
+.po-calm[data-l="b"] .po-calm_tab[aria-pressed="true"] { opacity: 1; color: var(--_color---warm--500); padding-left: 14px; box-shadow: inset 2px 0 0 var(--_color---warm--500); background: none; }
+/* C · switch: the two labels become a switch; one row of tabs at a time */
+.po-calm[data-l="c"] { display: grid; grid-template-columns: auto auto 1fr; column-gap: 28px; row-gap: 0; align-items: end; }
+.po-calm[data-l="c"] .po-calm_group { display: contents; }
+.po-calm[data-l="c"] .po-calm_detail { grid-column: 1 / -1; margin-bottom: var(--_layout---spacer--main); }
+.po-calm[data-l="c"] .po-calm_label { grid-row: 2; cursor: pointer; padding-bottom: 10px; color: #8E8B86; border-bottom: 1px solid transparent; }
+.po-calm[data-l="c"] .po-calm_tabs { grid-row: 3; grid-column: 1 / -1; padding-top: var(--_layout---spacer--main); display: none; }
+.po-calm[data-l="c"][data-seg="agents"] .po-calm_tabs:not(.is-prods),
+.po-calm[data-l="c"][data-seg="prods"] .po-calm_tabs.is-prods { display: flex; }
+.po-calm[data-l="c"][data-seg="agents"] .po-calm_group:nth-child(2) .po-calm_label,
+.po-calm[data-l="c"][data-seg="prods"] .po-calm_group:nth-child(3) .po-calm_label { color: var(--_color---warm--500); border-bottom-color: var(--_color---warm--500); }
+/* D · index: one numbered list with full-width divider rows */
+.po-calm[data-l="d"] { row-gap: var(--_layout---spacer--main); counter-reset: calm; }
+.po-calm[data-l="d"] .po-calm_tabs { flex-direction: column; flex-wrap: nowrap; gap: 0; border-top: 1px solid var(--border-grid); }
+.po-calm[data-l="d"] .po-calm_tab { counter-increment: calm; width: 100%; border: 0; border-bottom: 1px solid var(--border-grid); padding: 13px 0; column-gap: 14px; background: none; }
+.po-calm[data-l="d"] .po-calm_tab::before { content: counter(calm, decimal-leading-zero); font-family: "IBM Plex Mono", monospace; font-size: 12px; letter-spacing: .08em; color: #8E8B86; min-width: 22px; }
+.po-calm[data-l="d"] .po-calm_tab::after { content: ""; margin-left: auto; margin-right: 4px; width: 8px; height: 8px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); opacity: .5; }
+.po-calm[data-l="d"] .po-calm_tab:hover { background: rgba(255, 255, 255, .02); }
+.po-calm[data-l="d"] .po-calm_tab[aria-pressed="true"] { color: var(--_color---warm--500); background: none; }
+.po-calm[data-l="d"] .po-calm_tab[aria-pressed="true"]::before { color: var(--_color---warm--500); }
+.po-calm[data-l="d"] .po-calm_tab[aria-pressed="true"]::after { opacity: 1; }
+
+/* agent solution links (2026-12-02) */
+.po-calm_sols { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; row-gap: 6px; }
+.po-calm_sol { display: inline-flex; align-items: center; column-gap: 8px; font-size: var(--_typography---paragraph-body--font-size); line-height: 1.4; font-weight: 300; color: var(--_color---neutral--white); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s ease, color .2s ease; }
+.po-calm_sol svg { width: 14px; height: 14px; flex: none; color: var(--_color---warm--500); }
+.po-calm_sol:hover { border-bottom-color: currentColor; }
+.po-calm_sol:focus-visible { outline: 1px solid var(--_color---warm--500); outline-offset: 2px; }
+.po-calm_detail { min-height: 0; } /* 2026-12-09 (user): no reserved space; the divider and lists sit right under the text and move with it */
+.po-calm_detail { display: flex; flex-direction: column; justify-content: flex-end; } /* 2026-12-02 (user): no awkward gap at rest; the text sits just above the divider and spare room goes on top */
+.po-calm_solwrap { display: flex; flex-direction: column; row-gap: 10px; margin-top: var(--_layout---spacer--xs); }
+.po-calm_body.is-how { max-width: 40ch; } /* the how-we-handle-it sentences under the tagline */
+
+/* 2026-12-07 (user: "clearly misaligned"): the column lines up with the graphic. Detail content sits at the top of its
+   fixed area (no gap above it); text runs wider so the tallest agent card is shorter; the rest state gets a one-line hint. */
+.po-calm { max-width: 31rem; padding-top: 0; }
+.po-calm_detail { justify-content: flex-start; }
+.po-calm_body { max-width: 48ch; }
+.po-calm_body.is-how { max-width: 52ch; }
+.po-calm_hint { margin: var(--_layout---spacer--xs) 0 0; font-size: var(--_typography---paragraph-body--font-size); line-height: 1.5; font-weight: 300; color: var(--_color---neutral--white); } /* white, never grey (house rule) */
+.po-calm_tabs { gap: 8px; }
+.po-calm_tab { padding: 9px 14px; }
+.po-calm_tab.is-prod { padding-left: 11px; }
+html:not(.po-calm-off):not(.po-mob) .po-stack_side:has(.po-calm) { padding-top: 16px; } /* top of the column = top of the graphic */
+.po-calm { row-gap: var(--_layout---spacer--main); }
+.po-calm_detail { padding-bottom: var(--_layout---spacer--main); }
+.po-calm_sols { flex-direction: row; flex-wrap: wrap; column-gap: 28px; row-gap: 8px; } /* 2026-12-09 (user): links side by side on one line */
+.po-calm_sol { white-space: nowrap; }
+.po-calm_title.is-lg { display: flex; align-items: center; column-gap: 14px; font-size: var(--_typography---h2--font-size); line-height: 1.15; }
+.po-calm_ticon { flex: none; width: 2.5rem; height: 2.5rem; display: inline-flex; align-items: center; justify-content: center; }
+.po-calm_ticon svg { width: 100%; height: 100%; display: block; }
+.po-calm_ticon.is-agent { color: #4A4845; } /* 2026-12-09 (user): the grey the stack's top-layer agents are drawn in (sampled from the visible stack canvas, rgb 74,72,69); no token holds it */
+.po-calm_mark.is-agent { color: #4A4845; } .po-calm_tab.is-agent { display: inline-flex; align-items: center; }
+.po-calm_acc { color: var(--_color---warm--500); } /* 2026-12-09 (user): 'before it acts.' in the accent */
+
+
+/* 2026-12-09 review: Helix data strands between the control plane and the layers above and below (options on the bottom bar) */
+.po-hxs { position: absolute; pointer-events: none; overflow: visible; z-index: 2; }
+/* the swipe-deck designs carry their own strokes and fills */
+.po-hxs .is-flow { stroke-dasharray: 3 7; animation: po-hxs-flow 1.6s linear infinite; }
+.po-hxs .is-flow.is-down { animation-direction: reverse; }
+@keyframes po-hxs-flow { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .po-hxs .is-flow { animation: none; } }
+.po-hxs { opacity: 0; transition: opacity .45s ease; } .po-hxs.is-on { opacity: 1; }
+.po-calmfab > * { white-space: nowrap; } .po-calmfab { width: max-content; max-width: calc(100vw - 32px); flex-wrap: wrap; justify-content: center; }
+
+.po-calmfab { display: none !important; }
+.po-stack_replay, .po-mob .mreset { display: none !important; } /* platform-v3 (user): no animation replay button */
