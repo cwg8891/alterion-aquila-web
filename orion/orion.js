@@ -229,7 +229,9 @@ function OrionEngine(stage, opts){
         var A = [x, 0, TZ0], B = [bx, by, z1];
         line(A, B, OR, 1.6, .9*L4, 10);
         for(var j=0;j<2;j++){                            // data moving both ways along each line
-          var u = (RT*.35 + n*.33 + j*.5) % 1, dir = j ? 1-u : u;
+          var u = j ? (RT*.35 + n*.33 + .5) % 1 : (RT*.9 + n*.33) % 1, dir = j ? 1-u : Math.pow(u, 1.8);
+          if(!j){ var dB = Math.max(0, dir - .1 - .15*dir), Tl = [lerp(A[0],B[0],dB), lerp(A[1],B[1],dB), lerp(A[2],B[2],dB)], Hd = [lerp(A[0],B[0],dir), lerp(A[1],B[1],dir), lerp(A[2],B[2],dir)];
+            line(Tl, Hd, '#FFF4EB', 2, L4*Math.min(1, u*8, (1-u)*6), 12); continue; }
           var Pk = [lerp(A[0],B[0],dir), lerp(A[1],B[1],dir), lerp(A[2],B[2],dir)], sp = seg(Pk, Pk);
           if(sp){ ctx.globalAlpha = L4*Math.min(1, u*6, (1-u)*6); ctx.fillStyle = j ? '#FFF4EB' : OR; ctx.shadowColor = OR; ctx.shadowBlur = 10;
             ctx.fillRect(sp[0][0]-3, sp[0][1]-3, 6, 6); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
@@ -261,32 +263,60 @@ function OrionEngine(stage, opts){
         FOC = null; var bestD = 1e18;
         ATT.forEach(function(o){ var sp = seg(o.q, o.q); if(!sp) return; var dx = sp[0][0] - SW*.6, dy = sp[0][1] - SH*.45, dd = dx*dx + dy*dy; if(dd < bestD){ bestD = dd; FOC = o; } });
         if(!FOC) FOC = ATT[Math.floor(ATT.length/2)];
+        // John 2026-12-11: one call that fails verification, so 'only good traffic' reads: the attached agent nearest the middle-left of the frame
+        BAD = null; bestD = 1e18;
+        ATT.forEach(function(o){ if(o === FOC) return; var sp = seg(o.q, o.q); if(!sp) return; var dx = sp[0][0] - SW*.38, dy = sp[0][1] - SH*.4, dd = dx*dx + dy*dy; if(dd < bestD){ bestD = dd; BAD = o; } });
       }
       ATT.forEach(function(o){
         var k = Math.max(0, Math.min(1, (g - o.delay)/(1 - .35)));
         if(k <= 0) return;
         var A = agentPos(AG[o.i], t, 0), E = [lerp(A[0],o.p[0],k), lerp(A[1],o.p[1],k), lerp(A[2],o.p[2],k)];
         var foc = (o === FOC), gr = ease(Math.max(0, Math.min(1, P4/.3))), soft = foc ? 0 : .65*ease(Math.max(0, Math.min(1, P3/.5)));   // beat 4: no data lines   // beat 3: other lines soften, the focus line stays full
-        if(gr < 1) line(A, E, OR, foc && P3 > .1 ? 2.4 : 1.6, .95*(1-gr)*(1-soft), foc && P3 > .1 ? 14 : 9*(1-soft));
+        if(gr < 1) line(A, E, o === BAD ? '#6E6B66' : OR, foc && P3 > .1 ? 2.4 : 1.6, .95*(1-gr)*(1-soft), foc && P3 > .1 ? 14 : 9*(1-soft));
 
-        if(k >= 1 && gr < .99){ var s2 = seg(o.p, o.p); if(s2){ ctx.globalAlpha = 1 - gr; ctx.fillStyle = OR; ctx.shadowColor = OR; ctx.shadowBlur = 8; ctx.fillRect(s2[0][0]-3, s2[0][1]-3, 6, 6); ctx.shadowBlur = 0; } }
-        AG[o.i].hot = gr > .5 ? -99 : t;              // attached agents light up; in beat 3 only the focus agent stays lit
+        if(k >= 1 && gr < .99){ var s2 = seg(o.p, o.p); if(s2){ ctx.globalAlpha = 1 - gr; ctx.fillStyle = o === BAD ? "#6E6B66" : OR; ctx.shadowColor = o === BAD ? "transparent" : OR; ctx.shadowBlur = 8; ctx.fillRect(s2[0][0]-3, s2[0][1]-3, 6, 6); ctx.shadowBlur = 0; } }
+        AG[o.i].hot = (gr > .5 || o === BAD) ? -99 : t;              // attached agents light up; in beat 3 only the focus agent stays lit
         if(k >= 1){                                   // slow data flowing from the agent into Orion
           var single = false;
           for(var j=0;j<(single?1:2);j++){
             if(gr > .98) break;
-            var u = single ? ((RT/2.6) % 1) : ((RT*.11 + o.delay*2.3 + j*.5) % 1);
+            var u = single ? ((RT/2.6) % 1) : ((RT*.3 + o.delay*2.3 + j*.5) % 1);
             if(foc && o.lastU !== undefined && o.lastU > u) ARRIVE = RT;   // a call from the focus agent reached the rim
             if(foc && j===0) o.lastU = u;
-            if(o.last && o.last[j] > u) CALLS++;        // a packet reached Orion
+            if(o.last && o.last[j] > u){ CALLS++; if(o === BAD) BADHIT = RT; }   // a packet reached Orion (the bad one is refused)
             (o.last = o.last || [])[j] = u;
             var Pk = [lerp(A[0],o.p[0],u), lerp(A[1],o.p[1],u), lerp(A[2],o.p[2],u)], sp = seg(Pk, Pk);
-            if(sp){ var a2 = Math.min(1, u*6, (1-u)*10)*(1-gr)*(1-soft); ctx.globalAlpha = a2; ctx.fillStyle = '#FFF4EB'; ctx.shadowColor = OR; ctx.shadowBlur = 10;
+            var bad = (o === BAD);
+            if(sp){ var a2 = Math.min(1, u*6, (1-u)*10)*(1-gr)*(1-soft); ctx.globalAlpha = a2; ctx.fillStyle = bad ? '#8E8B86' : '#FFF4EB'; ctx.shadowColor = bad ? 'transparent' : OR; ctx.shadowBlur = bad ? 0 : 10;
               ctx.fillRect(sp[0][0]-2.5, sp[0][1]-2.5, 5, 5); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
           }
         }
       });
       for(var rr=0; rr<4; rr++) line(RIM_B[rr], RIM_B[(rr+1)%4], OR, 2, .4 + .6*g, 12*g);
+      var gx = ease(Math.max(0, Math.min(1, P4/.3)));   // beat 4 hands throughput to the IdP / Vault / Gateway lines
+      // refused call: the grey packet stops at the rim, an inspect square closes on it, then it fades. Nothing of it passes through.
+      if(BAD && gx < .99){ var bt = RT - BADHIT;
+        if(bt < 1.8){ var bs = seg(BAD.p, BAD.p); if(bs){ var pxr = SW / Math.max(1, stage.clientWidth), fa = (1 - gx) * Math.min(1, (1.8 - bt) / .5);
+          var sq = (22 - 9*ease(Math.min(1, bt/.35))) * pxr;
+          ctx.globalAlpha = fa; ctx.fillStyle = '#8E8B86'; ctx.fillRect(bs[0][0]-2.5*pxr, bs[0][1]-2.5*pxr, 5*pxr, 5*pxr);
+          ctx.globalAlpha = 1; } } }
+      // throughput (John 2026-12-11): verified calls leave the front mouth and accelerate away as clean lanes of light.
+      // Drawn only outside the front face (y <= 0) so nothing shows through the walls.
+      var xa = g * (1 - gx);
+      if(xa > 0){
+        for(var ln=0; ln<3; ln++) for(var q=0; q<5; q++){
+          var uu = (RT*.42 + ln*.21 + q/5) % 1, zc = TZ0 + (TZ1-TZ0)*(.22 + .56*((ln*7 + q*3) % 5)/4), xc = LANES[ln];
+          var yAt = function(u){ return -(1100 * Math.pow(u, 2.1)); };      // starts slow at the mouth, then pulls away fast
+          var u0 = Math.max(0, uu - .05 - .14*uu), y1 = yAt(uu), y0 = yAt(u0);
+          var A1 = [xc, y0, zc + .06*y0], B1 = [xc, y1, zc + .06*y1];
+          var a3 = xa * Math.min(1, uu*8, (1-uu)*4);
+          line(A1, B1, OR, 1.2 + 1.4*uu, .55*a3, 10);
+          line([xc, Math.max(y0, y1 + (y0-y1)*.35), zc + .06*Math.max(y0, y1 + (y0-y1)*.35)], B1, '#FFF4EB', 1.4, .9*a3, 8);
+        }
+        for(var gl=0; gl<3; gl++) for(var gq=0; gq<5; gq++){       // faint rails the traffic runs on, from the mouth outward
+          var gz = TZ0 + (TZ1-TZ0)*(.22 + .56*((gl*7 + gq*3) % 5)/4);
+          line([LANES[gl], 0, gz], [LANES[gl], -1100, gz - 66], OR, 1, .16*xa, 0); }
+      }
       var tg = ease(Math.max(0, Math.min(1, (P3 - .75) / .2)));
       callWindows(t, ease(Math.max(0, Math.min(1, (P3 - .35) / .4))) * (1 - ease(Math.min(1, P4/.25))));
       gatewayWins(t, ease(Math.max(0, Math.min(1, (P4 - .55) / .35))));
@@ -476,7 +506,7 @@ function OrionEngine(stage, opts){
   function size(){ var r = stage.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio||1);
     cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); SW = cv.width; SH = cv.height; }
   addEventListener('resize', size); size();
-  var on = false, last = performance.now(), tA = 0, ATT = null, RT = 0, CALLS = 0, FOC = null, ARRIVE = -99;
+  var on = false, last = performance.now(), tA = 0, ATT = null, BAD = null, BADHIT = -99, RT = 0, CALLS = 0, FOC = null, ARRIVE = -99;
   // UI panel removed (user 2026-12-11)
   function cur(){ var s = document.querySelector('.step.is-on'); return s ? +s.dataset.step : 0; }
   function tick(now){
