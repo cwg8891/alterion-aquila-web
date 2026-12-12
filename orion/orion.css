@@ -1,0 +1,52 @@
+/* Orion — runtime layout for the pinned scrollytelling section + mobile frames.
+ * Same skeleton and rules as helix.css / helix-mobile.css. Everything here only applies once
+ * orion.js / orion-mobile.js add .js-anim, so the Webflow Designer keeps showing plain blocks.
+ */
+.js-anim #pin       { position:relative; }
+.js-anim #pinner    { display:block; position:sticky; top:0; height:100vh; margin-bottom:-100vh; z-index:1; overflow:hidden; }
+.js-anim #stagewrap { position:absolute; top:0; bottom:0; left:50%; right:0; z-index:0; outline:none; min-height:0; }
+.js-anim #pin .sec  { height:100vh; position:relative; z-index:2; pointer-events:none; }
+.js-anim .panel     { position:absolute; left:0; top:50%; transform:translateY(-50%); opacity:0; will-change:opacity,transform; }
+.js-anim .designer-note { display:none; }
+.js-anim #stagewrap .anim-ph, .js-anim .gwrap .anim-ph { display:none; }
+
+/* desktop scene: a square, centered in the right half */
+.orion-scene { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:min(100%, 100vh); aspect-ratio:1/1; max-width:100%; }
+.orion-scene > svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.orion-scene .os-canvas { position:absolute; inset:0; width:100%; height:100%; opacity:0; pointer-events:none; }
+
+/* mobile frames (helix-mobile.css) */
+.gwrap        { width:100%; aspect-ratio:390/320; position:relative; overflow:hidden; }
+.gwrap.first-animation { aspect-ratio:390/400; }
+.gwrap .om-frame { position:absolute; top:0; left:0; transform-origin:0 0; }
+.gwrap .om-frame > svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.gwrap .om-frame .os-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.js-anim .blk    { opacity:0; transform:translateY(24px); transition:opacity .8s ease, transform .8s ease; }
+.js-anim .blk.on { opacity:1; transform:none; }
+
+/* in-scene UI (call window, gateway windows) */
+.os-call{position:absolute;width:244px;max-width:62%;box-sizing:border-box;background:rgba(14,14,14,.94);border:1px solid #3a3d3a;padding:9px 11px;font:10.5px 'IBM Plex Mono',ui-monospace,monospace;color:#EDEDEA;letter-spacing:.02em;text-transform:none;opacity:0;pointer-events:none;transition:border-color .3s}
+.os-call.pulse{border-color:#D24A2F}
+.os-call .h{display:flex;align-items:center;gap:7px;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #2a2a2a}
+.os-call .h b{font-weight:400}
+.os-call .dot{width:5px;height:5px;background:#D24A2F;box-shadow:0 0 6px #D24A2F}
+.os-call .r{display:grid;grid-template-columns:78px 1fr;gap:6px;line-height:16px}
+.os-call .k{color:#D24A2F;text-transform:uppercase;letter-spacing:.08em;font-size:9.5px}
+.os-call .v{color:#8E8B86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-call .vc{color:#EDEDEA} .os-call .v.ok{color:#EDEDEA} .os-call .vi.ok{color:#D24A2F}
+.os-call .vk{display:flex;align-items:center;gap:6px;color:#EDEDEA}
+.os-call .bar{display:inline-block;width:34px;height:5px;border:1px solid #D24A2F;position:relative}
+.os-call .bar i{position:absolute;left:1px;top:1px;bottom:1px;background:#D24A2F;max-width:calc(100% - 2px)}
+.os-call .vk em{font-style:normal}
+.os-win{position:absolute;box-sizing:border-box;background:rgba(14,14,14,.95);border:1px solid #3a3d3a;padding:9px 10px;font:10px 'IBM Plex Mono',ui-monospace,monospace;color:#EDEDEA;text-transform:none;letter-spacing:.02em;opacity:0;pointer-events:none;transition:border-color .3s}
+.os-win.pulse{border-color:#D24A2F}
+.os-win .h{display:flex;flex-direction:column;gap:2px;margin-bottom:7px;padding-bottom:7px;border-bottom:1px solid #2a2a2a}
+.os-win .h b{font-weight:400;color:#D24A2F;text-transform:uppercase;letter-spacing:.14em;font-size:10px}
+.os-win .h span{color:#8E8B86}
+.os-win .r{display:flex;justify-content:space-between;gap:8px;line-height:16px}
+.os-win .k{color:#8E8B86;white-space:nowrap}
+.os-win .v{color:#EDEDEA;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-win .v.ok{color:#D24A2F}
+.om-frame .os-win .r { display:none; }               /* mobile: window headers only */
+.om-frame .os-win .h { margin:0; padding:0; border:0; }
+@media (prefers-reduced-motion: reduce){ .js-anim .blk{ transition:none; } }
