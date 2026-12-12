@@ -283,6 +283,7 @@ function OrionEngine(stage, opts){
             (o.last = o.last || [])[j] = u;
             var Pk = [lerp(A[0],o.p[0],u), lerp(A[1],o.p[1],u), lerp(A[2],o.p[2],u)], sp = seg(Pk, Pk);
             var bad = (o === BAD);
+            if(MODE() && sp){ drawIn(MODE(), A, o.p, u, j, Math.min(1, u*6, (1-u)*10)*(1-gr)*(1-soft), bad, o, (1-gr)*(1-soft)); continue; }
             if(sp){ var a2 = Math.min(1, u*6, (1-u)*10)*(1-gr)*(1-soft); ctx.globalAlpha = a2; ctx.fillStyle = bad ? '#8E8B86' : '#FFF4EB'; ctx.shadowColor = bad ? 'transparent' : OR; ctx.shadowBlur = bad ? 0 : 10;
               ctx.fillRect(sp[0][0]-2.5, sp[0][1]-2.5, 5, 5); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
           }
@@ -299,7 +300,8 @@ function OrionEngine(stage, opts){
       // throughput (John 2026-12-11): verified calls leave the front mouth and accelerate away as clean lanes of light.
       // Drawn only outside the front face (y <= 0) so nothing shows through the walls.
       var xa = g * (1 - gx);
-      if(xa > 0){
+      if(xa > 0 && MODE()){ drawOut(MODE(), xa); }
+      else if(xa > 0){
         for(var ln=0; ln<3; ln++) for(var q=0; q<5; q++){
           var uu = (RT*.42 + ln*.21 + q/5) % 1, zc = TZ0 + (TZ1-TZ0)*(.22 + .56*((ln*7 + q*3) % 5)/4), xc = LANES[ln];
           var yAt = function(u){ return -(1100 * Math.pow(u, 2.1)); };      // starts slow at the mouth, then pulls away fast
@@ -319,6 +321,64 @@ function OrionEngine(stage, opts){
     } else ATT = null;
   }
   var acc = 0, dtS = .016;
+  // ---------- data-style options (user 2026-12-11: "6 alternative data transgressions for both sides").
+  // MODE 0 = the v3 look. 1..6 = options; picked with ?ds=N or window.ORION_DS.
+  function MODE(){ return window.ORION_DS === undefined ? 1 : +window.ORION_DS; }   // user picked 1 (comets) 2026-12-11
+  var WH = '#FFF4EB', GR = '#8E8B86';
+  function L3(a,b,k){ return [lerp(a[0],b[0],k), lerp(a[1],b[1],k), lerp(a[2],b[2],k)]; }
+  function dot2(p, sz, col, a, glow){ var sp = seg(p,p); if(!sp) return; ctx.globalAlpha = a; ctx.fillStyle = col;
+    if(glow){ ctx.shadowColor = OR; ctx.shadowBlur = glow; } ctx.fillRect(sp[0][0]-sz/2, sp[0][1]-sz/2, sz, sz); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
+  function dash(a, b, col, w, alpha, on, off, offset, glow){ var sg = seg(a,b); if(!sg) return; ctx.save(); ctx.setLineDash([on, off]); ctx.lineDashOffset = offset;
+    ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = w; if(glow){ ctx.shadowColor = col; ctx.shadowBlur = glow; }
+    ctx.beginPath(); ctx.moveTo(sg[0][0], sg[0][1]); ctx.lineTo(sg[1][0], sg[1][1]); ctx.stroke(); ctx.restore(); }
+  function rimSq(cy, grow, col, w, a, glow){   // the opening's rectangle at depth cy, grown by 'grow' units each side
+    var x0 = TX0-grow, x1 = TX1+grow, z0 = TZ0-grow, z1 = TZ1+grow, R = [[x0,cy,z0],[x1,cy,z0],[x1,cy,z1],[x0,cy,z1]];
+    for(var r=0;r<4;r++) line(R[r], R[(r+1)%4], col, w, a, glow); }
+  // outbound rails: 3 lanes x 5 heights, from the mouth outward and slightly down
+  function rail(ln, q){ var zc = TZ0 + (TZ1-TZ0)*(.22 + .56*((ln*7 + q*3) % 5)/4), xc = LANES[ln];
+    return function(y){ return [xc, y, zc + .06*y]; }; }
+  var OUTL = 1100;
+  function drawIn(m, A, B, u, j, a, bad, o, ab){
+    var col = bad ? GR : WH, gl = bad ? 0 : 10;
+    if(m === 1){            // comets: short tails pointing back at the agent
+      var t0 = Math.max(0, u - .16); line(L3(A,B,t0), L3(A,B,u), bad ? GR : OR, 1.6, .7*a, gl); dot2(L3(A,B,u), 4, col, a, gl); }
+    else if(m === 2){       // pulse train: the whole line marches toward Orion (drawn once per agent)
+      if(j) return; dash(A, B, bad ? GR : WH, 1.6, .85*ab, 3, 14, -RT*28, gl); }
+    else if(m === 3){       // fiber: soft dots, a bright tick where each lands on the rim
+      dot2(L3(A,B,u), 3, col, .8*a, gl); if(u > .92 && !bad) dot2(B, 7, WH, (u-.92)/.08, 14); }
+    else if(m === 4){       // sucked in: packets shrink and brighten as they reach the rim
+      dot2(L3(A,B,u), 6 - 4*u*u, col, a, gl*(.5+u)); }
+    else if(m === 5){       // chaos: wobbling, uneven paths that settle only at the rim
+      var amp = 26*(1-u)*(1-u), w1 = Math.sin(u*14 + o.i + j*2.1)*amp, w2 = Math.cos(u*11 + o.i*1.7)*amp;
+      var P0 = L3(A,B,u); P0 = [P0[0]+w1, P0[1], P0[2]+w2]; dot2(P0, 4, col, a, gl); }
+    else if(m === 6){       // ripples: each arrival sends a ring round the back rim
+      dot2(L3(A,B,u), 4, col, a, gl);
+      if(!bad && u > .9){ var k = (u-.9)/.1; rimSq(D, 4 + 26*k, OR, 1.2, .5*(1-k)*ab, 8); } }
+  }
+  function drawOut(m, xa){
+    var ln, q, f, u, y;
+    for(ln=0; ln<3; ln++) for(q=0; q<5; q++){ f = rail(ln,q); line(f(0), f(-OUTL), OR, 1, (m===3 ? .08 : .14)*xa, 0); }
+    if(m === 1){            // comets: long tails that stretch as they speed up
+      for(ln=0; ln<3; ln++) for(q=0; q<5; q++){ f = rail(ln,q); u = (RT*.5 + ln*.21 + q/5) % 1;
+        var yh = -OUTL*Math.pow(u, 2.2), yt = -OUTL*Math.pow(Math.max(0, u-.22), 2.2), a = xa*Math.min(1, u*8, (1-u)*4);
+        line(f(yt), f(yh), OR, 1 + 2*u, .5*a, 12); line(f(lerp(yt, yh, .7)), f(yh), WH, 1.6, .9*a, 8); dot2(f(yh), 4, WH, a, 12); } }
+    else if(m === 2){       // pulse train: marching dashes, much faster than the inbound train
+      for(ln=0; ln<3; ln++) for(q=0; q<5; q++){ f = rail(ln,q); dash(f(0), f(-OUTL), WH, 1.6, .8*xa, 22, 30, RT*260 + q*17 + ln*9, 8); } }
+    else if(m === 3){       // fiber beam: one bright beam per lane, light pulses racing along it
+      for(ln=0; ln<3; ln++){ f = rail(ln,2); line(f(0), f(-OUTL), OR, 3, .5*xa, 16);
+        for(q=0; q<4; q++){ u = (RT*.9 + q/4 + ln*.13) % 1; var y1 = -OUTL*u, y0 = -OUTL*Math.max(0, u-.12);
+          line(f(y0), f(y1), WH, 3, xa*Math.min(1, u*6, (1-u)*5), 18); } } }
+    else if(m === 4){       // warp frames: copies of the opening fly out, spacing widening with speed (the wormhole)
+      for(q=0; q<9; q++){ u = (RT*.35 + q/9) % 1; y = -OUTL*Math.pow(u, 2.3);
+        rimSq(y, 0, q % 3 ? OR : WH, 1.4, xa*Math.min(1, u*10, (1-u)*3)*.8, 12); } }
+    else if(m === 5){       // order: a tight formation of particles leaving in lockstep
+      for(var row=0; row<3; row++){ u = (RT*.55 + row/3) % 1; y = -OUTL*Math.pow(u, 1.9); var a5 = xa*Math.min(1, u*8, (1-u)*4);
+        for(ln=0; ln<3; ln++) for(q=0; q<5; q++){ f = rail(ln,q); var y2 = y + 30*Math.pow(u,1.9)*(q%2); line(f(y2 + 40*u), f(y2), WH, 1.6, .85*a5, 8); dot2(f(y2), 4, WH, a5, 10); } } }
+    else if(m === 6){       // volleys: every rail fires at once, then the next volley follows
+      for(var v=0; v<3; v++){ u = (RT*.6 + v/3) % 1; var yh6 = -OUTL*Math.pow(u, 2.4), yt6 = -OUTL*Math.pow(Math.max(0, u-.1), 2.4), a6 = xa*Math.min(1, u*10, (1-u)*3);
+        for(ln=0; ln<3; ln++) for(q=0; q<5; q++){ f = rail(ln,q); line(f(yt6), f(yh6), v ? OR : WH, 1.8, .9*a6, 10); } }
+      rimSq(0, 4 + 10*((RT*.6*3) % 1), OR, 1.2, .35*xa*(1 - (RT*.6*3) % 1), 8); }
+  }
   // fine tile lattice like the platform-overview layers (grey lines every ~12 units on a face)
   function latticeOn(qp){
     var a = qp[0], b = qp[1], d = qp[3], U = sub(b,a), V = sub(d,a), lu = Math.hypot(U[0],U[1],U[2]), lv = Math.hypot(V[0],V[1],V[2]);
