@@ -297,7 +297,7 @@ var sections=[].slice.call(document.querySelectorAll('#pin .sec'));
 var panels=sections.map(function(s){return s.querySelector('.panel')});
 var pinner=document.getElementById('pinner'), cta=document.getElementById('cta');
 // short windows: fit each panel below the fixed nav and spread panels so neighbours never overlap (orion.js)
-var navEl=document.querySelector('.nav_bar'), L={R:0.6,s:[],dy:[],nh:0};
+var navEl=document.querySelector('.nav_bar'), L={R:0.6,s:[],dy:[],nh:0,crowd:false};
 function layout(){
  var vh=innerHeight, nr=navEl?navEl.getBoundingClientRect():null;
  var nh=(nr&&nr.bottom>0&&nr.bottom<160)?nr.bottom:0, room=vh-nh-40, need=0;
@@ -310,6 +310,9 @@ function layout(){
   need=Math.max(need,hs+56);
  });
  L.R=Math.min(1,Math.max(0.6,need/vh));
+ // crowded: two panels can't both fit below the nav during a handoff, so the outgoing one must be
+ // mostly faded before it reaches the nav (false on tall windows, which keep Helix's fade as is)
+ L.crowd=nh>0&&2*(need-56)>vh-nh;
 }
 function onScroll(){
  var ctaP=0;
@@ -322,7 +325,9 @@ function onScroll(){
   pn.style.transformOrigin='0 50%';
   pn.style.transform='translateY(-50%) translateY('+(eff-o+(L.dy[i]||0)).toFixed(1)+'px)'+(s<1?' scale('+s.toFixed(3)+')':'');
   var dn=Math.min(1,Math.abs(eff)/(vh*0.5));
-  pn.style.opacity=(Math.max(0,1-Math.pow(dn,1.5))*(1-ctaP)).toFixed(3);
+  var op=Math.max(0,1-Math.pow(dn,1.5));
+  if(L.crowd&&op>0){var tp=pn.getBoundingClientRect().top;op*=Math.min(1,Math.max(0,.5+(tp-L.nh)/40));}
+  pn.style.opacity=(op*(1-ctaP)).toFixed(3);
  });
 }
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',function(){layout();onScroll();});layout();onScroll();
