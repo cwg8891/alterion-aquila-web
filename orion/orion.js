@@ -21,7 +21,28 @@ function OrionEngine(stage, opts){
   var svg = stage.querySelector('svg');
   var cv = document.createElement('canvas'); cv.className = 'os-canvas'; cv.setAttribute('aria-hidden','true');
   stage.appendChild(cv);
-  var ctx = cv.getContext('2d');
+  var RC = cv.getContext('2d');
+  // ---- fast layer (2026-12-14). Lines with the same color/width/alpha drawn back to back go into one path;
+  // shadowBlur is never set on the real context: lines get two wider faint strokes, squares a cached glow sprite.
+  var BK = null, SB = 0, SC = '#000';
+  function flush(){ if(!BK) return; RC.globalAlpha = BK.a; RC.strokeStyle = BK.c; RC.lineWidth = BK.w; RC.stroke(); BK = null; }
+  var SPR = {};
+  function sprite(col){ if(SPR[col]) return SPR[col]; var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d');
+    var gr = g.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0, col); gr.addColorStop(.25, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.globalAlpha = 1; g.fillRect(0,0,64,64);
+    var d = g.getImageData(0,0,64,64), px = d.data;               // turn the gradient into a soft falloff (alpha ~ gaussian-ish)
+    for(var y=0;y<64;y++) for(var x=0;x<64;x++){ var r = Math.hypot(x-31.5, y-31.5)/32, k = (y*64+x)*4; px[k+3] = Math.round(255*Math.max(0, Math.exp(-r*r*4.5) - .011)); }
+    g.putImageData(d,0,0); return SPR[col] = c; }
+  function glowRect(x, y, w, h){ if(SB <= 0 || SC === 'transparent') return; var cx = x + w/2, cy = y + h/2, R = Math.max(w,h)/2 + SB*1.1, a = RC.globalAlpha;
+    RC.globalAlpha = a*.6; RC.drawImage(sprite(SC), cx-R, cy-R, 2*R, 2*R); RC.globalAlpha = a; }
+  var ctx = new Proxy(RC, {
+    get: function(o, k){ flush();
+      if(k === 'fillRect') return function(x,y,w,h){ glowRect(x,y,w,h); RC.fillRect(x,y,w,h); };
+      if(k === 'shadowBlur') return SB; if(k === 'shadowColor') return SC;
+      if(k === 'stroke') return function(){ if(SB > 0){ var a = RC.globalAlpha, lw = RC.lineWidth; RC.globalAlpha = a*.045; RC.lineWidth = lw + SB*1.1; RC.stroke(); RC.globalAlpha = a*.08; RC.lineWidth = lw + SB*.5; RC.stroke(); RC.globalAlpha = a; RC.lineWidth = lw; } RC.stroke(); };
+      var v = o[k]; return typeof v === 'function' ? v.bind(o) : v; },
+    set: function(o, k, v){ flush(); if(k === 'shadowBlur'){ SB = +v || 0; return true; } if(k === 'shadowColor'){ SC = v; return true; } o[k] = v; return true; }
+  });
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var OR = '#D24A2F', GRID = 'rgba(64,64,64,', EDGE = '#3d3d3d', AGC = '#8E8B86';
 
@@ -117,11 +138,14 @@ function OrionEngine(stage, opts){
     if(A[2]<NEAR){ var k=(NEAR-A[2])/(B[2]-A[2]); A=[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,NEAR]; }
     if(B[2]<NEAR){ var k2=(NEAR-B[2])/(A[2]-B[2]); B=[B[0]+(A[0]-B[0])*k2,B[1]+(A[1]-B[1])*k2,NEAR]; }
     return [proj(A),proj(B),(A[2]+B[2])/2]; }
-  function line(a,b,col,w,alpha,glow){ var s=seg(a,b); if(!s) return;
-    ctx.globalAlpha=alpha; ctx.strokeStyle=col; ctx.lineWidth=w;
-    if(glow){ ctx.shadowColor=col; ctx.shadowBlur=glow; }
-    ctx.beginPath(); ctx.moveTo(s[0][0],s[0][1]); ctx.lineTo(s[1][0],s[1][1]); ctx.stroke();
-    ctx.shadowBlur=0; ctx.globalAlpha=1; }
+  function line(a,b,col,w,alpha,glow){ var s=seg(a,b); if(!s || alpha <= .003) return;
+    if(glow > .5){ flush(); RC.beginPath(); RC.moveTo(s[0][0],s[0][1]); RC.lineTo(s[1][0],s[1][1]); RC.strokeStyle = col; RC.lineCap = 'round';
+      RC.globalAlpha = alpha*.045; RC.lineWidth = w + glow*1.1; RC.stroke();
+      RC.globalAlpha = alpha*.08; RC.lineWidth = w + glow*.5; RC.stroke();
+      RC.lineCap = 'butt'; RC.globalAlpha = alpha; RC.lineWidth = w; RC.stroke(); RC.globalAlpha = 1; return; }
+    var ak = Math.round(alpha*100)/100;
+    if(!BK || BK.c !== col || BK.w !== w || BK.a !== ak){ flush(); RC.beginPath(); BK = {c:col, w:w, a:ak}; }
+    RC.moveTo(s[0][0],s[0][1]); RC.lineTo(s[1][0],s[1][1]); }
 
   // ---------- scroll -> camera path
   var ST = opts.steps || [], step1 = ST[0], step2 = ST[1];
@@ -577,12 +601,13 @@ function OrionEngine(stage, opts){
     if(want !== on){ on = want; }
     cv.style.transition = 'none';
     if(svgEl){ svgEl.style.transition = 'none'; svgEl.style.opacity = String(1 - ease(Math.min(1, P/.22))); }
+    if(svgEl){ var gone = P > .225; if(gone !== !!svgEl.__off){ svgEl.__off = gone; svgEl.style.visibility = gone ? 'hidden' : ''; try{ gone ? svgEl.pauseAnimations() : svgEl.unpauseAnimations(); }catch(e){} } }
     cv.style.opacity = on ? (opts.fixed ? '1' : String(ease(Math.min(1, P/.06)))) : '0';
     P3 += (progress3() - P3) * Math.min(1, dtS*5); P4 += (progress4() - P4) * Math.min(1, dtS*5);
     var run3 = ease(Math.max(0, Math.min(1, (P4 - .3) / .4)));   // beat 4: agent activity resumes behind Orion
     tA += dtS * Math.max(1 - ease(Math.max(0, Math.min(1, (P - .8) / .14))), run3);   // beat 2 ends frozen; beat 3 runs, then freezes on the zoom
     RT += dtS;
-    if(on) draw(tA);
+    if(on){ draw(tA); flush(); }
     requestAnimationFrame(tick);
   }
   requestAnimationFrame(tick);
