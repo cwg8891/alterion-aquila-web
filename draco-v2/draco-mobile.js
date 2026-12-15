@@ -259,7 +259,7 @@ function drawPlate(t){const PM=M*st.plate,y=-st.gap,n=C.persp?(C.pos[1]>y?Y:[0,-
 
 /* ---- story camera: beat 1 = "Right below Draco"; later beats ease to the v34 near-iso view ---- */
 const CAMS=[{pitch:32,fov:10,fac:1.0,ty:(opts.introTy!=null?opts.introTy:280)},{pitch:-22,fov:70,fac:1.26,ty:-60}]; /* v36: beat 1 = near-iso from above, agents below; beat 2 (and on, for now) = right below Draco */
-let camK=0,camGoal=0,spinYaw=-38,editing=false,pdrag=null,curStep=0;
+let oyA=null,rawTop=null,camK=0,camGoal=0,spinYaw=-38,editing=false,pdrag=null,curStep=0;
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 /* beat 2: pdrag Draco yourself */
 const bar=null,out=null;
@@ -278,9 +278,9 @@ function frame(now){if(opts.active&&!opts.active()){frame.last=now;requestAnimat
  b2k+=((on===1?1:0)-b2k)*Math.min(1,dt*2);if(on===1){b2t+=dt}else{b2t=0;capEv=-1;capHist=[]}
  q3k+=((on===2?1:0)-q3k)*Math.min(1,dt*2);if(on===2){if(q3k>.95)q3t+=dt}else{q3t=0;qEv=-1;qHist=[];if(q3k<.01)qSet=[]}qFl=q3k*qPhase().fl;/* the whole scene freezes on beat 3 (agClock below) */ /* beat 3: the quarantined agent holds still */
  if(capAi>=0&&b2k>0&&capPhase().fl>0)AG[capAi].frz=(AG[capAi].frz||0)+dt*st.agSpeed; /* v49: the agent being looked at holds still */
- fk=Math.max(0,Math.min(1,fk+dt*(on===3?.45:-.9)));agClock+=dt*st.agSpeed*(1-q3k);camera(); /* beat 3: every agent freezes */const t=(now/1000)%T;
+ fk=Math.max(0,Math.min(1,fk+dt*(on===3?.45:-.9)));agClock+=dt*st.agSpeed*(1-q3k);camera(); /* beat 3: every agent freezes */if(opts.anchor){const ay=opts.anchor();if(ay!=null&&rawTop!=null){const tg=ay-rawTop;oyA=oyA==null?tg:oyA+(tg-oyA)*Math.min(1,dt*6)}if(oyA!=null)g.setTransform(d,0,0,d,0,oyA*(1-e)*d)}const t=(now/1000)%T;
  const camAbove=C.persp?C.pos[1]>0:C.f[1]<0;
- if((camAbove&&on<1&&POSE.tz<200)||on===3){drawAgents();drawSlab(t)}else{drawSlab(t);if(b2k>0){const ev=capPhase().ev;if(ev!==capEv){capEv=ev;capAi=pickAgent()}}if(q3k>.95){const ev=qPhase().ev;if(ev!==qEv){qEv=ev;qSet=qPick()}} /* pick once Draco has settled */drawAgents();drawCapture();drawQuarantine()} /* beats 2+: agents always in front */
+ if((camAbove&&on<1&&POSE.tz<200)||on===3){drawAgents();drawSlab(t)}else{drawSlab(t);if(b2k>0){const ev=capPhase().ev;if(ev!==capEv){capEv=ev;capAi=pickAgent()}}if(q3k>.95){const ev=qPhase().ev;if(ev!==qEv){qEv=ev;qSet=qPick()}} /* pick once Draco has settled */drawAgents();drawCapture();drawQuarantine()} /* beats 2+: agents always in front */rawTop=SLABPTS.length?Math.min.apply(null,SLABPTS.map(p=>p[1])):null;
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 return {};
