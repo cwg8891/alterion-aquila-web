@@ -4543,7 +4543,7 @@ document.documentElement.setAttribute('data-po-style', 'live');
       if (sec) sec.classList.toggle('is-tight-top', o === 'b2');
       ex.redraw(); // re-apply the card rules for this option
       toggles.forEach(function (t) { var on = t.getAttribute('data-option') === o; t.classList.toggle('is-active', on); t.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      var u = new URL(location.href); u.searchParams.set('option', KEYURL[o] || o); history.replaceState(null, '', u);
+      /* platform-v8 (2026-12-21): no longer writes ?option= into the address bar; the URL stays /platform */
     }
     toggles.forEach(function (t) { t.addEventListener('click', function () { setOption(t.getAttribute('data-option')); }); });
     /* "View product" on Aquila: dive into its tiles, then hand off to the Aquila page, which keeps zooming */
