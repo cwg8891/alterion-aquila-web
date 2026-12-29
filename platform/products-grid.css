@@ -1,0 +1,63 @@
+/* Alterion product tiles (2026-12-29): the 2x2 on every product page, the 2 + 3 on /platform (data-count="5"),
+   and the 3-card row on the homepage. Same rules as the inline block on /platform and /platform/orion. */
+/* Products 2x2 (2026-12-17): same section + card CSS as /platform (security-pillars is-sol is-2x2, data-po="products"). */
+.page-main section[data-po="products"].security-grid-section.is-sol{padding-left:max(20px,calc(50vw - 600px));padding-right:max(20px,calc(50vw - 600px))}
+.page-main section[data-po="products"].security-grid-section.is-sol>.sol-ct{max-width:none;width:100%}
+.security-pillar.is-flush > .split_content{min-height: 0; height: 100%; padding: var(--_layout---spacer--lg) var(--_layout---spacer--main);}
+.security-pillars.is-sol.is-2x2 .rich-text{font-size: var(--_typography---paragraph-body--font-size); line-height: 1.5;}
+.security-pillars.is-sol.is-2x2{grid-template-columns: repeat(2, minmax(0, 1fr));}
+.security-pillars.is-sol.is-2x2 > .security-pillar:nth-child(-n+2){border-bottom: 1px solid var(--border-grid);}
+@media screen and (max-width: 991px){
+.security-pillars.is-sol.is-2x2 > .security-pillar.is-col:last-child{grid-column: auto;}
+}
+@media screen and (max-width: 767px){
+.security-pillars.is-sol.is-2x2{grid-template-columns: minmax(0, 1fr);}
+.security-pillars.is-sol.is-2x2 > .security-pillar:not(:last-child){border-bottom: 1px solid var(--border-grid);}
+html body section[data-po="products"]{padding-left: 0 !important;padding-right: 0 !important;}
+html body section[data-po="products"] .security-pillars.is-sol.is-2x2{grid-template-columns: repeat(2,minmax(0,1fr)) !important;}
+html body section[data-po="products"] .security-pillar{position: relative;border-bottom: 0 !important;border-right: 0 !important;}
+html body section[data-po="products"] .security-pillar:nth-child(-n+2){border-bottom: 1px solid var(--border-grid) !important;}
+html body section[data-po="products"] .security-pillar:nth-child(odd){border-right: 1px solid var(--border-grid) !important;}
+html body section[data-po="products"] .security-pillar>.split_content{min-height: 9.375rem;height: 100%;padding: 1rem 0.875rem 1.125rem 1.25rem !important;}
+html body section[data-po="products"] .split_content,html body section[data-po="products"] .split_content-wrapper,html body section[data-po="products"] .split_button-wrapper,html body section[data-po="products"] .split_button-wrapper .button{position: static !important;}
+html body section[data-po="products"] .split_content-wrapper{gap: 0;grid-row-gap: 0;}
+html body section[data-po="products"] .main-eyebrow,html body section[data-po="products"] .main-tag{display: none !important;}
+html body section[data-po="products"] .product-lockup{flex-direction: column;align-items: flex-start;grid-row-gap: 0.75rem;grid-column-gap: 0;margin: 0;}
+html body section[data-po="products"] h3.heading-text{font-size: var(--_typography---h4--font-size) !important;line-height: 1.3 !important;}
+html body section[data-po="products"] .rich-text-component{margin-top: 0.125rem;}
+html body section[data-po="products"] .rich-text,html body section[data-po="products"] .rich-text p{font-size: var(--_typography---h5--font-size) !important;line-height: 1.35 !important;margin: 0;}
+html body section[data-po="products"] .split_button-wrapper{margin: 0 !important;padding: 0 !important;height: 0;overflow: visible;}
+html body section[data-po="products"] .split_button-wrapper .button{border: 0 !important;padding: 0 !important;min-height: 0 !important;height: 0;overflow: visible;}
+html body section[data-po="products"] .split_button-wrapper .btn-text,html body section[data-po="products"] .split_button-wrapper .button_bg{display: none !important;}
+html body section[data-po="products"] .split_button-wrapper .u-link-cover{position: absolute !important;inset: 0 !important;z-index: 1;}
+}
+@media screen and (max-width: 479px){
+.security-pillars.is-sol.is-2x2 h3.heading-text{font-size: 26px;}
+.security-pillars.is-sol.is-2x2 .rich-text{font-size: 16px; line-height: 1.55;}
+.security-pillars.is-sol:not(.is-2x2) .security-pillar h3.heading-text{font-size: 22px;}
+.security-pillars.is-sol:not(.is-2x2) .security-pillar .plain-text{font-size: 16px; line-height: 1.55;}
+}
+
+/* Five products: Draco, Helix on top; Aquila, Andromeda, Orion below */
+@media screen and (min-width: 992px){
+html body section[data-po="products"][data-count="5"] .security-pillars.is-sol.is-2x2{grid-template-columns: repeat(6, minmax(0, 1fr));}
+html body section[data-po="products"][data-count="5"] .security-pillar{grid-column: span 2;}
+html body section[data-po="products"][data-count="5"] .security-pillar:nth-child(-n+2){grid-column: span 3;}
+}
+@media screen and (max-width: 991px){
+html body section[data-po="products"][data-count="5"] .security-pillars.is-sol.is-2x2 > .security-pillar.is-col:last-child{grid-column: 1 / -1;}
+}
+@media screen and (max-width: 767px){
+html body section[data-po="products"][data-count="5"] .security-pillars.is-sol.is-2x2 > .security-pillar:nth-child(-n+4){border-bottom: 1px solid var(--border-grid) !important;}
+html body section[data-po="products"][data-count="5"] .security-pillars.is-sol.is-2x2 > .security-pillar:last-child{border-right: 0 !important;}
+}
+
+/* Homepage: Aquila, Andromeda, Orion row */
+.platform-products.w-variant-7c21879d-acce-0522-d043-7eea3aee3c9f .stats-row.cc-50-card{align-items: stretch;}
+.platform-products.w-variant-7c21879d-acce-0522-d043-7eea3aee3c9f .stats-row.cc-50-card > .col{height: auto;}
+.platform-products.w-variant-7c21879d-acce-0522-d043-7eea3aee3c9f .rich-text > :last-child{margin-bottom: 0;}
+.platform-products.w-variant-7c21879d-acce-0522-d043-7eea3aee3c9f .split_button-wrapper{margin-top: var(--_layout---spacer--main);}
+@media (min-width: 992px){
+.main-section._4-grid-cards.platform-products.w-variant-7c21879d-acce-0522-d043-7eea3aee3c9f{min-height: 0;}
+.platform-products.w-variant-7c21879d-acce-0522-d043-7eea3aee3c9f .stats-row.cc-50-card > .u-border{width: 1px; height: auto; align-self: stretch; background-color: var(--primary--border);}
+}
